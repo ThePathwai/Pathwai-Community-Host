@@ -270,6 +270,9 @@ export default function Journey({ embedded }) {
             {data.goal
               ? <p className="text-sm"><span className="text-muted">What you are aiming for: </span><span className="font-medium">{data.goal}</span> <Link to="/me?edit=startup" className="hit ml-1 inline-flex items-center gap-1 text-xs font-semibold text-muted underline hover:text-ink"><Pencil className="h-3 w-3" aria-hidden />Change</Link></p>
               : <p className="text-sm text-muted">Say what you are trying to do next and it will show here. <Link to="/me?edit=startup" className="font-semibold underline hover:text-ink">Add it</Link></p>}
+            {(data.described || []).length > 0
+              ? <p className="mt-2 text-sm" data-testid="path-described"><span className="text-muted">Resources are picked for: </span><span className="font-medium">{data.described.join(", ")}</span> <span className="text-xs text-muted">(read from your description)</span></p>
+              : data.goal || data.has_profile ? <p className="mt-2 text-xs text-muted">Describe what your business does in your profile and the resources will be picked for it, not just for what you need.</p> : null}
           </div>
           {data.next && <button type="button" onClick={() => saveStartup({ stage: data.next }, `You are now at the ${STAGE_LABEL[data.next]} stage`)} disabled={saving} className="btn-ghost mt-4 self-start !py-2 text-sm" data-testid="path-advance">I have reached {STAGE_LABEL[data.next]}</button>}
           {data.next && <p className="mt-1.5 text-xs text-muted">Tap it when this is true. Your whole path updates to the new stage.</p>}
