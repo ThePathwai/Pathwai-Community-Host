@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 import uuid
 from typing import Any, Dict, List, Optional
@@ -159,17 +160,23 @@ async def _mine_programs(acc: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return nav.without_hidden(await _all_programs(), (acc or {}).get("interest"))
 
 
+def _ai_on() -> bool:
+    """The AI voice (the guide's answers and the plan summary, reworded from facts our own rules already chose) is on whenever an OpenAI key is set,
+    and ENABLE_AI_CHAT=false turns it off. Without a key the guide still answers, in plain words, from the rules."""
+    return os.environ.get("ENABLE_AI_CHAT", "").strip().lower() != "false" and bool(os.environ.get("OPENAI_API_KEY"))
+
+
 async def _polish(summary: str, result: Dict[str, Any]) -> Optional[str]:
     """Optionally rewrite the rule-based summary in a warmer voice. The model only sees the matched facts,
     never the whole directory, and any failure just means the plain summary is used."""
-    if os.environ.get("ENABLE_AI_CHAT", "false").lower() != "true" or not os.environ.get("EMERGENT_LLM_KEY"):
+    if not _ai_on():
         return None
     try:
         from emergentintegrations.llm.chat import LlmChat, UserMessage  # lazy: not needed when the feature is off
 
         facts = "\n".join(f"- {m['name']} ({m['status']}): {' '.join(m['reasons'][:2])} {' '.join(m['cautions'][:1])}" for m in result["matches"][:4])
         goal = result["profile"].get("goal") or ""
-        chat = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=f"nav-{uuid.uuid4().hex[:8]}",
+        chat = LlmChat(api_key=os.environ["OPENAI_API_KEY"], session_id=f"nav-{uuid.uuid4().hex[:8]}",
                        system_message="You are a friendly Canadian startup mentor. Using ONLY the facts given, write 2 to 3 short sentences telling the founder what to do first and why. "
                                       "Never add programs, amounts or dates that are not in the facts. No lists, no markdown, no greeting.").with_model("openai", "gpt-5.2")
         text = await chat.send_message(UserMessage(text=f"Founder stage: {result['profile']['stage']}. Goal: {goal or 'not given'}.\nMatches:\n{facts}\nBase summary: {summary}"))
@@ -342,33 +349,42 @@ async def navigator_journey_change(body: JourneyIn, acc: dict = Depends(require_
     return await _journey_payload(acc, items)
 
 
-async def _reword(question: str, reply: str) -> Optional[str]:
-    """Optionally smooth the rule-based reply. The model gets only the question and the facts already in the reply."""
-    if os.environ.get("ENABLE_AI_CHAT", "false").lower() != "true" or not os.environ.get("EMERGENT_LLM_KEY"):
+_NUMBERS = re.compile(r"\d[\d,.]*")
+
+
+async def _reword(question: str, reply: str, startup_name: str = "") -> Optional[str]:
+    """Optionally smooth the rule-based reply. The model gets only the question and the facts already in the reply, with the startup's name
+    taken out. Its wording is dropped (the plain reply is used) if it brings in a figure or date that was not in the facts."""
+    if not _ai_on():
         return None
     try:
         from emergentintegrations.llm.chat import LlmChat, UserMessage  # lazy: not needed when the feature is off
 
-        chat = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=f"navchat-{uuid.uuid4().hex[:8]}",
+        facts = reply.replace(startup_name, "your startup") if startup_name else reply
+        chat = LlmChat(api_key=os.environ["OPENAI_API_KEY"], session_id=f"navchat-{uuid.uuid4().hex[:8]}",
                        system_message="You are a friendly Canadian startup guide. Answer the founder's question in at most 4 short sentences using ONLY the facts provided. "
                                       "Keep every program name, amount, date and requirement exactly as given. Never add anything that is not in the facts. No markdown, no lists.").with_model("openai", "gpt-5.2")
-        text = await chat.send_message(UserMessage(text=f"Question: {question}\nFacts: {reply}"))
+        text = await chat.send_message(UserMessage(text=f"Question: {question[:500]}\nFacts: {facts}"))
         text = " ".join(str(text).split())
-        return text[:900] if text else None
+        figures = lambda t: {x.rstrip(".,") for x in _NUMBERS.findall(t)}   # "2026-12-01." and "2026-12-01," are the same figures
+        if not text or figures(text) - figures(reply + " " + question):
+            return None
+        return text[:900]
     except Exception as exc:  # noqa: BLE001
         log.info("navigator: chat reword skipped: %s", exc)
         return None
 
 
 @router.post("/navigator/chat")
-async def navigator_chat(body: ChatIn, request: Request) -> Dict[str, Any]:
-    """Ask the guide. Signed in, it answers from the one profile on the account; signed out, from whatever the form holds."""
+async def navigator_chat(body: ChatIn, request: Request, acc: dict = Depends(require_account)) -> Dict[str, Any]:
+    """Ask the guide. For people with an account: it answers from the one profile saved on the account (the AI voice costs money per
+    question, so it is not open to anyone who finds the address)."""
     await rate_limit("navigator_chat", client_ip(request), 90, 3600, "That's a lot of questions for now. Try again in a little while.")
-    acc = await account_from_request(request)
-    st = (acc or {}).get("startup") or {}
+    await rate_limit("navigator_chat_account", acc["id"], 60, 86400, "You have asked the guide a lot today. It will be ready again tomorrow.")
+    st = acc.get("startup") or {}
     raw = nav.navigator_profile(acc) if st.get("stage") else body.profile.model_dump()
     out = guide.answer(body.message, await _mine_programs(acc), await _opted_in(), raw, focus=body.focus, startup=st, account=acc)
-    worded = await _reword(body.message, out["reply"])
+    worded = await _reword(body.message, out["reply"], str(st.get("name") or ""))
     out["by"] = "model" if worded else "rules"
     out["reply"] = worded or out["reply"]
     out["signed_in"] = bool(acc)
@@ -387,7 +403,7 @@ async def navigator_suggest(body: SuggestIn, request: Request) -> Dict[str, Any]
     raw = nav.navigator_profile(acc) if st.get("stage") else body.profile.model_dump()
     result = nav.suggest(await _mine_programs(acc), raw)
     result["communities"] = nav.rank_communities(await _opted_in(), raw)
-    polished = await _polish(result["summary"], result)
+    polished = await _polish(result["summary"], result) if acc else None   # the AI voice is for people with an account
     result["narrative"] = polished or result["summary"]
     result["narrative_by"] = "model" if polished else "rules"
     return result
