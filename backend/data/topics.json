@@ -1,0 +1,521 @@
+{
+ "energy": {
+  "label": "clean energy",
+  "family": "green",
+  "sector": "cleantech",
+  "words": [
+   "energy",
+   "batter",
+   "solar",
+   "wind power",
+   "wind turbine",
+   "hydrogen",
+   "renewable",
+   "electrif",
+   "geotherm",
+   "decarbon",
+   "net zero",
+   "grid",
+   "hydro$",
+   "hydroelectric",
+   "nuclear",
+   "biofuel",
+   "clean fuel",
+   "power generation",
+   "utilit"
+  ]
+ },
+ "climate": {
+  "label": "climate and the environment",
+  "family": "green",
+  "sector": "cleantech",
+  "words": [
+   "climate",
+   "carbon",
+   "emission",
+   "circular economy",
+   "recycl",
+   "cleantech",
+   "clean tech",
+   "clean technology",
+   "biodivers",
+   "conservation",
+   "greenhouse gas"
+  ]
+ },
+ "agri": {
+  "label": "agriculture",
+  "family": "agrifood",
+  "sector": "food",
+  "words": [
+   "agri",
+   "farm",
+   "crop",
+   "livestock",
+   "dairy",
+   "soil",
+   "harvest",
+   "horticultur",
+   "grower",
+   "greenhouse$",
+   "greenhouses$",
+   "pollinat",
+   "poultry",
+   "cattle",
+   "agtech",
+   "ag tech"
+  ]
+ },
+ "food": {
+  "label": "food and drink",
+  "family": "agrifood",
+  "sector": "food",
+  "words": [
+   "food",
+   "beverage",
+   "restaurant",
+   "culinary",
+   "grocery",
+   "meal$",
+   "meals$",
+   "kitchen",
+   "snack",
+   "bakery",
+   "cpg$",
+   "packaged goods",
+   "nutrition",
+   "catering",
+   "brewer",
+   "winery"
+  ]
+ },
+ "health": {
+  "label": "health care",
+  "family": "life",
+  "sector": "health",
+  "words": [
+   "healthcare",
+   "health care",
+   "health tech",
+   "healthtech",
+   "mental health",
+   "public health",
+   "digital health",
+   "femtech",
+   "medical",
+   "clinic$",
+   "clinical",
+   "patient",
+   "hospital",
+   "therap",
+   "diagnos",
+   "surgery",
+   "surgical",
+   "caregiv",
+   "nursing",
+   "telehealth",
+   "physician",
+   "dental",
+   "elder care"
+  ]
+ },
+ "biotech": {
+  "label": "life sciences",
+  "family": "life",
+  "sector": "health",
+  "words": [
+   "biotech",
+   "pharma",
+   "drug",
+   "genom",
+   "protein",
+   "life science",
+   "biolog",
+   "clinical trial",
+   "molecul",
+   "vaccine",
+   "biomanufactur",
+   "synthetic bio"
+  ]
+ },
+ "medtech": {
+  "label": "medical devices",
+  "family": "life",
+  "sector": "health",
+  "words": [
+   "medtech",
+   "medical device",
+   "implant",
+   "wearable",
+   "diagnostic",
+   "prosthe",
+   "orthop"
+  ]
+ },
+ "ai": {
+  "label": "artificial intelligence",
+  "family": "digital",
+  "sector": "tech",
+  "words": [
+   "artificial intelligence",
+   "machine learning",
+   "ai$",
+   "deep learning",
+   "computer vision",
+   "natural language",
+   "language model",
+   "llm$",
+   "llms$",
+   "data science",
+   "predictive",
+   "neural",
+   "generative"
+  ]
+ },
+ "software": {
+  "label": "software",
+  "family": "digital",
+  "sector": "tech",
+  "words": [
+   "software",
+   "saas",
+   "app$",
+   "apps$",
+   "mobile app",
+   "web app",
+   "cloud",
+   "api$",
+   "developer",
+   "no code",
+   "low code"
+  ]
+ },
+ "cyber": {
+  "label": "cybersecurity",
+  "family": "digital",
+  "sector": "tech",
+  "words": [
+   "cyber",
+   "infosec",
+   "encrypt",
+   "zero trust",
+   "fraud detection",
+   "identity verification"
+  ]
+ },
+ "fintech": {
+  "label": "financial technology",
+  "family": "digital",
+  "sector": "tech",
+  "words": [
+   "fintech",
+   "payment",
+   "banking",
+   "lending",
+   "insur",
+   "blockchain",
+   "crypto",
+   "wealth",
+   "credit score",
+   "financial services",
+   "mortgage",
+   "remittance"
+  ]
+ },
+ "manufacturing": {
+  "label": "manufacturing",
+  "family": "hard",
+  "sector": "hardware",
+  "words": [
+   "manufactur",
+   "factories",
+   "fabricat",
+   "automation",
+   "3d print",
+   "additive",
+   "machining",
+   "supply chain",
+   "production line"
+  ]
+ },
+ "robotics": {
+  "label": "hardware and robotics",
+  "family": "hard",
+  "sector": "hardware",
+  "words": [
+   "robot",
+   "drone",
+   "uav$",
+   "sensor",
+   "embedded",
+   "hardware",
+   "iot$",
+   "internet of things",
+   "mechatron",
+   "lidar",
+   "autonomous"
+  ]
+ },
+ "mobility": {
+  "label": "transportation",
+  "family": "hard",
+  "sector": "mobility",
+  "words": [
+   "electric vehicle",
+   "ev$",
+   "evs$",
+   "transit",
+   "mobility",
+   "automotive",
+   "logistic",
+   "freight",
+   "aviation",
+   "rail$",
+   "railway",
+   "fleet",
+   "trucking",
+   "shipping",
+   "ride sharing",
+   "last mile",
+   "transport"
+  ]
+ },
+ "space": {
+  "label": "space",
+  "family": "hard",
+  "sector": "hardware",
+  "words": [
+   "outer space",
+   "space tech",
+   "space industry",
+   "space sector",
+   "satellite",
+   "aerospace",
+   "orbital",
+   "launch vehicle",
+   "earth observation",
+   "spacecraft"
+  ]
+ },
+ "materials": {
+  "label": "advanced materials",
+  "family": "hard",
+  "sector": "hardware",
+  "words": [
+   "advanced material",
+   "polymer",
+   "composite",
+   "chemical",
+   "coating",
+   "nanomaterial",
+   "graphene",
+   "ceramic",
+   "alloy",
+   "bioplastic"
+  ]
+ },
+ "mining": {
+  "label": "mining and resources",
+  "family": "resources",
+  "sector": "hardware",
+  "words": [
+   "mining",
+   "mineral",
+   "lithium",
+   "metallurg",
+   "extraction",
+   "oil and gas",
+   "natural resource",
+   "forestry",
+   "timber",
+   "forest product",
+   "geolog"
+  ]
+ },
+ "ocean": {
+  "label": "ocean and marine",
+  "family": "blue",
+  "sector": "cleantech",
+  "words": [
+   "ocean",
+   "marine",
+   "aquacultur",
+   "fisher",
+   "seafood",
+   "blue economy",
+   "coastal",
+   "shipbuild",
+   "offshore"
+  ]
+ },
+ "water": {
+  "label": "water",
+  "family": "blue",
+  "sector": "cleantech",
+  "words": [
+   "water$",
+   "wastewater",
+   "irrigat",
+   "desalin",
+   "filtration",
+   "stormwater",
+   "drinking water"
+  ]
+ },
+ "construction": {
+  "label": "construction and housing",
+  "family": "construction",
+  "sector": "services",
+  "words": [
+   "construction",
+   "housing",
+   "proptech",
+   "real estate",
+   "architect",
+   "building material",
+   "building code",
+   "infrastructure",
+   "civil engineering",
+   "prefab",
+   "modular home",
+   "home builder",
+   "property manage"
+  ]
+ },
+ "education": {
+  "label": "education",
+  "family": "education",
+  "sector": "social",
+  "words": [
+   "edtech",
+   "school$",
+   "schools$",
+   "classroom",
+   "curriculum",
+   "teacher",
+   "tutoring",
+   "literacy",
+   "e learning",
+   "online course",
+   "k 12"
+  ]
+ },
+ "creative": {
+  "label": "arts and media",
+  "family": "creative",
+  "sector": "creative",
+  "words": [
+   "film",
+   "music",
+   "gaming",
+   "video game",
+   "fashion",
+   "publishing",
+   "animation",
+   "podcast",
+   "cultural industr",
+   "content creator",
+   "creative industr",
+   "media production"
+  ]
+ },
+ "retail": {
+  "label": "retail and e-commerce",
+  "family": "retail",
+  "sector": "retail",
+  "words": [
+   "retail",
+   "e commerce",
+   "ecommerce",
+   "consumer",
+   "shopify",
+   "apparel",
+   "direct to consumer",
+   "d2c$",
+   "storefront",
+   "brick and mortar"
+  ]
+ },
+ "social": {
+  "label": "social impact",
+  "family": "social",
+  "sector": "social",
+  "words": [
+   "social enterprise",
+   "social impact",
+   "social innovation",
+   "social purpose",
+   "poverty",
+   "disabilit"
+  ]
+ },
+ "tourism": {
+  "label": "tourism and hospitality",
+  "family": "tourism",
+  "sector": "services",
+  "words": [
+   "tourism",
+   "tourist",
+   "hospitality",
+   "hotel",
+   "travel tech",
+   "trip planning",
+   "vacation"
+  ]
+ },
+ "sport": {
+  "label": "sport and fitness",
+  "family": "sport",
+  "sector": "services",
+  "words": [
+   "sport",
+   "fitness",
+   "athlet",
+   "esports"
+  ]
+ },
+ "govtech": {
+  "label": "government technology",
+  "family": "digital",
+  "sector": "tech",
+  "words": [
+   "govtech",
+   "civic tech",
+   "procurement",
+   "public sector",
+   "municipal",
+   "smart city",
+   "legal tech",
+   "regtech"
+  ]
+ },
+ "defence": {
+  "label": "defence and security",
+  "family": "hard",
+  "sector": "hardware",
+  "words": [
+   "defence",
+   "defense",
+   "military",
+   "national security",
+   "dual use"
+  ]
+ },
+ "deeptech": {
+  "label": "deep technology",
+  "family": "hard",
+  "sector": "hardware",
+  "words": [
+   "quantum",
+   "semiconductor",
+   "photonic",
+   "5g$",
+   "telecom",
+   "wireless",
+   "microchip",
+   "optics",
+   "optical",
+   "laser"
+  ]
+ }
+}

@@ -35,6 +35,14 @@ def cases():
             "incorporated": ["yes", "no", None, "unsure", "yes"][i % 5], "employees": [None, 1, 8, 120, 600][(i // 2) % 5],
             "city": ["", "Toronto", "St. Catharines, ON", "Ottawa", "Liberty Village", "Sudbury", "kitchener", "GTA", "Hamilton"][i % 9], "student": i % 7 == 0,
         })
+    words = [
+        "", "We make grid battery storage for utilities", "A food delivery app for restaurants", "AI software that reads medical scans for hospitals",
+        "Hardware robots for factories and mining", "Ocean plastics and clean water filters", "Mental health app, Innovation Factory alumni", "We aim to help schools teach coding",
+    ]
+    for i, w in enumerate(words):
+        out.append({"stage": ["idea", "prototype", "launched", "revenue"][i % 4], "needs": ["rd"] if i % 2 == 0 else ["rd", "funding"], "province": "ON", "incorporated": "yes", "employees": 3,
+                    "one_liner": w, "goal": "scale up" if i % 3 == 0 else "", "pitch": {"problem": w[:40], "solution": w[10:]} if i % 2 else None})
+    out.append({"stage": "idea", "needs": ["rd"], "topics": ["energy"]})   # an already-normalised profile keeps what was read
     out += [{}, {"stage": "wizard", "age": "x"}, {"stage": "growth", "employees": "12", "age": "30"}]
     return out
 
@@ -81,6 +89,16 @@ def test_python_and_javascript_rules_agree():
         wc = [(x["slug"], x["score"], x["reasons"]) for x in nav.rank_communities(COMMUNITIES, case)]
         gc = [(x["slug"], x["score"], x["reasons"]) for x in got["c"]]
         assert gc == wc, f"community ranking differs for {case}"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_the_topic_list_is_the_same_on_both_sides():
+    with tempfile.TemporaryDirectory() as tmp:
+        mjs = Path(tmp) / "navigator.mjs"
+        shutil.copy(JS, mjs)
+        res = subprocess.run(["node", "--input-type=module", "-e", f"import * as n from '{mjs}'; process.stdout.write(JSON.stringify(n.TOPICS));"], capture_output=True, text=True, timeout=60)
+        assert res.returncode == 0, res.stderr
+        assert json.loads(res.stdout) == nav.TOPICS
 
 
 def test_the_demo_catalog_copy_matches_the_real_one():

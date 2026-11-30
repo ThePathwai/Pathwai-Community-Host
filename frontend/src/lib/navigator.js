@@ -82,6 +82,42 @@ export function applyGender(rawGender, audiences) {
   return { gender: g, audiences: out };
 }
 
+// ---------- what the business is about: topics read from the founder's own words ----------
+// Same list and rules as backend/navigator.py (data/topics.json is copied here; the parity test keeps them equal).
+// A shared topic lifts a program and says so. It never rules a program out unless a program set up by hand names a different focus.
+export const TOPICS = {"energy": {"label": "clean energy", "family": "green", "sector": "cleantech", "words": ["energy", "batter", "solar", "wind power", "wind turbine", "hydrogen", "renewable", "electrif", "geotherm", "decarbon", "net zero", "grid", "hydro$", "hydroelectric", "nuclear", "biofuel", "clean fuel", "power generation", "utilit"]}, "climate": {"label": "climate and the environment", "family": "green", "sector": "cleantech", "words": ["climate", "carbon", "emission", "circular economy", "recycl", "cleantech", "clean tech", "clean technology", "biodivers", "conservation", "greenhouse gas"]}, "agri": {"label": "agriculture", "family": "agrifood", "sector": "food", "words": ["agri", "farm", "crop", "livestock", "dairy", "soil", "harvest", "horticultur", "grower", "greenhouse$", "greenhouses$", "pollinat", "poultry", "cattle", "agtech", "ag tech"]}, "food": {"label": "food and drink", "family": "agrifood", "sector": "food", "words": ["food", "beverage", "restaurant", "culinary", "grocery", "meal$", "meals$", "kitchen", "snack", "bakery", "cpg$", "packaged goods", "nutrition", "catering", "brewer", "winery"]}, "health": {"label": "health care", "family": "life", "sector": "health", "words": ["healthcare", "health care", "health tech", "healthtech", "mental health", "public health", "digital health", "femtech", "medical", "clinic$", "clinical", "patient", "hospital", "therap", "diagnos", "surgery", "surgical", "caregiv", "nursing", "telehealth", "physician", "dental", "elder care"]}, "biotech": {"label": "life sciences", "family": "life", "sector": "health", "words": ["biotech", "pharma", "drug", "genom", "protein", "life science", "biolog", "clinical trial", "molecul", "vaccine", "biomanufactur", "synthetic bio"]}, "medtech": {"label": "medical devices", "family": "life", "sector": "health", "words": ["medtech", "medical device", "implant", "wearable", "diagnostic", "prosthe", "orthop"]}, "ai": {"label": "artificial intelligence", "family": "digital", "sector": "tech", "words": ["artificial intelligence", "machine learning", "ai$", "deep learning", "computer vision", "natural language", "language model", "llm$", "llms$", "data science", "predictive", "neural", "generative"]}, "software": {"label": "software", "family": "digital", "sector": "tech", "words": ["software", "saas", "app$", "apps$", "mobile app", "web app", "cloud", "api$", "developer", "no code", "low code"]}, "cyber": {"label": "cybersecurity", "family": "digital", "sector": "tech", "words": ["cyber", "infosec", "encrypt", "zero trust", "fraud detection", "identity verification"]}, "fintech": {"label": "financial technology", "family": "digital", "sector": "tech", "words": ["fintech", "payment", "banking", "lending", "insur", "blockchain", "crypto", "wealth", "credit score", "financial services", "mortgage", "remittance"]}, "manufacturing": {"label": "manufacturing", "family": "hard", "sector": "hardware", "words": ["manufactur", "factories", "fabricat", "automation", "3d print", "additive", "machining", "supply chain", "production line"]}, "robotics": {"label": "hardware and robotics", "family": "hard", "sector": "hardware", "words": ["robot", "drone", "uav$", "sensor", "embedded", "hardware", "iot$", "internet of things", "mechatron", "lidar", "autonomous"]}, "mobility": {"label": "transportation", "family": "hard", "sector": "mobility", "words": ["electric vehicle", "ev$", "evs$", "transit", "mobility", "automotive", "logistic", "freight", "aviation", "rail$", "railway", "fleet", "trucking", "shipping", "ride sharing", "last mile", "transport"]}, "space": {"label": "space", "family": "hard", "sector": "hardware", "words": ["outer space", "space tech", "space industry", "space sector", "satellite", "aerospace", "orbital", "launch vehicle", "earth observation", "spacecraft"]}, "materials": {"label": "advanced materials", "family": "hard", "sector": "hardware", "words": ["advanced material", "polymer", "composite", "chemical", "coating", "nanomaterial", "graphene", "ceramic", "alloy", "bioplastic"]}, "mining": {"label": "mining and resources", "family": "resources", "sector": "hardware", "words": ["mining", "mineral", "lithium", "metallurg", "extraction", "oil and gas", "natural resource", "forestry", "timber", "forest product", "geolog"]}, "ocean": {"label": "ocean and marine", "family": "blue", "sector": "cleantech", "words": ["ocean", "marine", "aquacultur", "fisher", "seafood", "blue economy", "coastal", "shipbuild", "offshore"]}, "water": {"label": "water", "family": "blue", "sector": "cleantech", "words": ["water$", "wastewater", "irrigat", "desalin", "filtration", "stormwater", "drinking water"]}, "construction": {"label": "construction and housing", "family": "construction", "sector": "services", "words": ["construction", "housing", "proptech", "real estate", "architect", "building material", "building code", "infrastructure", "civil engineering", "prefab", "modular home", "home builder", "property manage"]}, "education": {"label": "education", "family": "education", "sector": "social", "words": ["edtech", "school$", "schools$", "classroom", "curriculum", "teacher", "tutoring", "literacy", "e learning", "online course", "k 12"]}, "creative": {"label": "arts and media", "family": "creative", "sector": "creative", "words": ["film", "music", "gaming", "video game", "fashion", "publishing", "animation", "podcast", "cultural industr", "content creator", "creative industr", "media production"]}, "retail": {"label": "retail and e-commerce", "family": "retail", "sector": "retail", "words": ["retail", "e commerce", "ecommerce", "consumer", "shopify", "apparel", "direct to consumer", "d2c$", "storefront", "brick and mortar"]}, "social": {"label": "social impact", "family": "social", "sector": "social", "words": ["social enterprise", "social impact", "social innovation", "social purpose", "poverty", "disabilit"]}, "tourism": {"label": "tourism and hospitality", "family": "tourism", "sector": "services", "words": ["tourism", "tourist", "hospitality", "hotel", "travel tech", "trip planning", "vacation"]}, "sport": {"label": "sport and fitness", "family": "sport", "sector": "services", "words": ["sport", "fitness", "athlet", "esports"]}, "govtech": {"label": "government technology", "family": "digital", "sector": "tech", "words": ["govtech", "civic tech", "procurement", "public sector", "municipal", "smart city", "legal tech", "regtech"]}, "defence": {"label": "defence and security", "family": "hard", "sector": "hardware", "words": ["defence", "defense", "military", "national security", "dual use"]}, "deeptech": {"label": "deep technology", "family": "hard", "sector": "hardware", "words": ["quantum", "semiconductor", "photonic", "5g$", "telecom", "wireless", "microchip", "optics", "optical", "laser"]}};
+const TOPIC_LABEL = Object.fromEntries(Object.entries(TOPICS).map(([k, v]) => [k, v.label]));
+const TOPIC_WEIGHT = 12000;
+const TOPIC_NEAR_WEIGHT = 5000;
+const topicCache = new Map();
+function topicsInText(text) {
+  if (topicCache.has(text)) return topicCache.get(text);
+  const flat = " " + text.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
+  const found = [];
+  for (const [key, spec] of Object.entries(TOPICS)) {
+    for (const w of spec.words) {
+      const needle = w.endsWith("$") ? " " + w.slice(0, -1) + " " : " " + w;
+      if (flat.includes(needle)) { found.push(key); break; }
+    }
+  }
+  if (topicCache.size > 4096) topicCache.clear();
+  topicCache.set(text, found);
+  return found;
+}
+export const topicsIn = (text) => topicsInText(String(text || "")).slice();
+export function programTopics(p) {
+  if (Array.isArray(p.topics)) return p.topics.filter((t) => t in TOPICS);
+  const about = Array.isArray(p.about) ? p.about.map(String).join(" ") : (p.about || "");
+  return topicsIn([String(p.name || ""), String(p.summary || ""), String(about)].join(" "));
+}
+const UNREAD_PHRASES = ["see the program's own site for eligibility", "see the organization's site for eligibility"];
+function programUnread(p) {
+  if (Array.isArray(p.topics) || p.about) return false;
+  const summary = String(p.summary || "").toLowerCase();
+  return UNREAD_PHRASES.some((x) => summary.includes(x));
+}
+const topicLabels = (keys, cap = 3) => joinList(keys.slice(0, cap).filter((k) => k in TOPIC_LABEL).map((k) => TOPIC_LABEL[k]));
+
 export function normalizeProfile(raw) {
   raw = raw || {};
   let stage = String(raw.stage || "idea").trim().toLowerCase();
@@ -94,10 +130,15 @@ export function normalizeProfile(raw) {
   const student = !!raw.student || audiences.includes("student");
   if (student && !audiences.includes("student")) audiences.push("student");
   if (age !== null && age <= 29 && !audiences.includes("youth")) audiences.push("youth");
+  const pitch = raw.pitch && typeof raw.pitch === "object" && !Array.isArray(raw.pitch) ? raw.pitch : {};
+  const described = [raw.one_liner, raw.goal, pitch.problem, pitch.solution, pitch.market, pitch.traction].map((x) => String(x || "").slice(0, 600)).join(" ");
+  const read = new Set([...topicsIn(described), ...(Array.isArray(raw.topics) ? raw.topics : [])]);
   return {
     stage: STAGES.includes(stage) ? stage : "idea", audiences, gender, age, province: PROVINCES.includes(province) ? province : "ON",
     city: String(raw.city || "").trim().slice(0, 80), sectors: lst(raw.sectors, SECTORS), incorporated: inc,
     employees: toInt(raw.employees, 0, 100000), student, needs: lst(raw.needs, NEEDS), goal: String(raw.goal || "").trim().slice(0, 500),
+    // Read from the founder's own words; a profile that was already normalised (no words left, only `topics`) keeps what was read.
+    topics: Object.keys(TOPICS).filter((k) => read.has(k)),
   };
 }
 
@@ -223,7 +264,13 @@ export function evaluate(p, profile, today) {
     const secHits = profile.sectors.filter((s) => sectors.includes(s));
     if (secHits.length) { add("yes", "Focused on " + joinList(secHits) + ", your area."); focus.push("Focused on " + joinList(secHits) + ", your area."); }
     else if (profile.sectors.length) add("no", "Focused on " + joinList(sectors));
-    else add("maybe", "Focused on " + joinList(sectors) + "; add your sector to check.", "sectors");
+    else {
+      // No sector picked: what the founder wrote about the business can stand in for it, but only to meet a focus, never to rule one out.
+      const impliedSectors = new Set((profile.topics || []).map((t) => TOPICS[t].sector));
+      const said = sectors.filter((x) => impliedSectors.has(x));
+      if (said.length) add("yes", "Focused on " + joinList(said) + ", which matches what you describe.");
+      else add("maybe", "Focused on " + joinList(sectors) + "; add your sector to check.", "sectors");
+    }
   }
   const audHits = profile.audiences.filter((a) => (p.audiences || []).includes(a));
   if (audHits.length && !restricted.length) {
@@ -239,6 +286,17 @@ export function evaluate(p, profile, today) {
     if (emp === null) add("maybe", `Needs at least ${req.min_employees} full-time employees; add your team size to check`, "employees");
     else if (emp < req.min_employees) add("later", `Needs at least ${req.min_employees} full-time employees.`);
     else add("yes", `Needs at least ${req.min_employees} employees. You have them.`);
+  }
+  // What the business is about, against what the program is about (see the note above TOPICS).
+  const mine = profile.topics || [];
+  let fitTopics = []; let nearTopics = [];
+  if (mine.length) {
+    const theirs = programTopics(p);
+    const families = new Set(mine.map((t) => TOPICS[t].family));
+    fitTopics = theirs.filter((t) => mine.includes(t));
+    nearTopics = theirs.filter((t) => !mine.includes(t) && families.has(TOPICS[t].family));
+    if (Array.isArray(p.topics) && theirs.length && !fitTopics.length && !nearTopics.length) add("maybe", `Focused on ${topicLabels(theirs)}, which is not what you describe (${topicLabels(mine)}). Check it suits your business.`);
+    else if (programUnread(p)) add("maybe", "We have not read what this program focuses on, so we cannot say it fits what you describe. Check its page.");
   }
   const aState = worst(facets);
   const blocking = facets.find((f) => f.state === aState) || null;
@@ -294,9 +352,10 @@ export function evaluate(p, profile, today) {
   const trust = { official: 2, third_party: 1 }[p.verified || "unconfirmed"] ?? 0;
   const focused = Math.floor((9 * hits.length) / Math.max(1, provides.filter((n) => NEEDS.includes(n)).length));
   const answeredYes = [applyCheck, stageCheck, needCheck].filter((c) => c.state === "yes").length;
-  const score = live * 100000 + answeredYes * 15000 + tailored.length * 25000 + focus.length * 10000 + Math.min(3, hits.length) * 1000 + focused * 100 + urgency * 10 + trust;
+  const score = live * 100000 + answeredYes * 15000 + tailored.length * 25000 + focus.length * 10000 + Math.min(3, fitTopics.length) * TOPIC_WEIGHT + Math.min(3, nearTopics.length) * TOPIC_NEAR_WEIGHT + Math.min(3, hits.length) * 1000 + focused * 100 + urgency * 10 + trust;
 
-  const reasons = [...tailored, ...(needCheck.state === "yes" ? [needCheck.text] : []), ...focus, ...(timingCheck.state === "yes" ? [timingCheck.text] : []), ...(stageCheck.state === "yes" ? [stageCheck.text] : [])].filter(Boolean);
+  const topicReason = [...(fitTopics.length ? [`Fits what you describe: ${topicLabels(fitTopics)}.`] : []), ...(nearTopics.length ? [`Related to what you describe: ${topicLabels(nearTopics)}.`] : [])];
+  const reasons = [...tailored, ...(needCheck.state === "yes" ? [needCheck.text] : []), ...focus, ...topicReason, ...(timingCheck.state === "yes" ? [timingCheck.text] : []), ...(stageCheck.state === "yes" ? [stageCheck.text] : [])].filter(Boolean);
   const steps = [...facets.filter((f) => f.state === "later").map((f) => f.text), ...(stageCheck.state === "later" ? [stageCheck.text] : [])];
   const cautions = [...steps, ...facets.filter((f) => f.state === "maybe" || f.state === "no").map((f) => f.text), ...[needCheck, timingCheck].filter((c) => c.state !== "yes").map((c) => c.text)];
   if (p.verified === "unconfirmed") cautions.push("We could not confirm the current details. Check the program page.");
@@ -484,6 +543,7 @@ export function routePlan(programs, rawProfile, tracked = [], today = todayIso()
   }
   return {
     stage: profile.stage, label: STAGE_LABEL[profile.stage], goal: profile.goal, needs: profile.needs,
+    described: (profile.topics || []).filter((t) => t in TOPIC_LABEL).map((t) => TOPIC_LABEL[t]),
     options: routeOptions(ranked, profile),
     steps, coming_up: coming, next: nxt, as_of: today,
   };

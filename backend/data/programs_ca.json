@@ -56,7 +56,8 @@
    "regions": [],
    "how_to_apply": [
     "Talk to an Industrial Technology Advisor first"
-   ]
+   ],
+   "topics": []
   },
   {
    "id": "sred",
@@ -108,7 +109,8 @@
    "link_kind": "program",
    "link_note": "Check what counts as eligible R&D and how to claim it on your tax return.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": []
   },
   {
    "id": "oitc",
@@ -161,7 +163,8 @@
    "link_kind": "program",
    "link_note": "See the rules and how to claim the credit with your Ontario corporate tax return.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": []
   },
   {
    "id": "canexport-smes",
@@ -703,7 +706,11 @@
    "link_kind": "program",
    "link_note": "Intake is closed. Read what the program offered and who it was for.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": [
+    "robotics",
+    "deeptech"
+   ]
   },
   {
    "id": "velocity",
@@ -753,7 +760,8 @@
    "link_kind": "apply",
    "link_note": "Start the application. Intake is rolling, so you can apply anytime.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": []
   },
   {
    "id": "ovin-rd",
@@ -809,6 +817,9 @@
    "regions": [],
    "how_to_apply": [
     "Full proposals by invitation after an expression of interest"
+   ],
+   "topics": [
+    "mobility"
    ]
   },
   {
@@ -864,7 +875,8 @@
    "regions": [],
    "about": [
     "About 6 to 8 weeks of peer review"
-   ]
+   ],
+   "topics": []
   },
   {
    "id": "summer-company",
@@ -1756,7 +1768,8 @@
    "regions": [],
    "about": [
     "Two streams: Challenge (build a prototype) and Testing (test in real settings)"
-   ]
+   ],
+   "topics": []
   },
   {
    "id": "ready-4-market",
@@ -1810,7 +1823,8 @@
    "link_kind": "program",
    "link_note": "Read who qualifies for co-investment and how to contact the team.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": []
   },
   {
    "id": "scale-ai-projects",
@@ -1861,7 +1875,11 @@
    "link_kind": "program",
    "link_note": "Read the call for projects and how to submit an idea.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": [
+    "ai",
+    "manufacturing"
+   ]
   },
   {
    "id": "global-innovation-clusters",
@@ -1910,7 +1928,14 @@
    "link_kind": "program",
    "link_note": "Find the cluster for your industry. Each one runs its own calls.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": [
+    "software",
+    "food",
+    "manufacturing",
+    "ai",
+    "ocean"
+   ]
   },
   {
    "id": "swpp",
@@ -3451,7 +3476,8 @@
    "link_label": "FedDev Ontario funding for businesses",
    "link_kind": "program",
    "link_note": "Read what it offers and who can apply, then follow the steps on the page.",
-   "link_exact": true
+   "link_exact": true,
+   "topics": []
   },
   {
    "id": "innovation-factory",
@@ -9046,6 +9072,10 @@
    "link_exact": true,
    "about": [
     "First come, first served until March 31, 2027 or until funds run out"
+   ],
+   "topics": [
+    "health",
+    "medtech"
    ]
   },
   {
@@ -11079,7 +11109,8 @@
    "link_kind": "tool",
    "link_note": "Only for very large projects. Take the short eligibility check first.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": []
   },
   {
    "id": "iq-programme-innovation",
@@ -11128,7 +11159,8 @@
    "link_kind": "program",
    "link_note": "French-language page. Amounts and deadlines are on the Volet pages.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": []
   },
   {
    "id": "edc-egp",
@@ -21528,7 +21560,8 @@
    "apply_url": "https://ised-isde.canada.ca/site/innovative-solutions-canada/en",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Innovative Solutions Canada Program: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -21612,7 +21645,10 @@
    "apply_url": "https://fabricinnovation.ca/funding/",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "FABrIC — Fabrication process development: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": [
+    "manufacturing"
+   ]
   },
   {
    "amount": "",
@@ -21734,7 +21770,10 @@
    "apply_url": "https://nrc.canada.ca/en/support-technology-innovation/nrc-irap-support-smes-developing-defence-dual-use-technologies",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "NRC IRAP — Support for SMEs developing defence and dual-use technologies: progra",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": [
+    "defence"
+   ]
   },
   {
    "amount": "",
@@ -21778,7 +21817,8 @@
    "apply_url": "https://www.parkdaleinnovates.org/en/programs/womenfounders",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Parkdale Centre for Innovation — Women Founders Stream: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -21985,7 +22025,10 @@
    "apply_url": "https://www.canada.ca/en/prairies-economic-development/services/funding/regional-artificial-intelligence-initiative.html",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "PrairiesCan — Regional Artificial Intelligence Initiative (RAII), not for profit",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": [
+    "ai"
+   ]
   },
   {
    "amount": "",
@@ -22104,7 +22147,11 @@
    "apply_url": "https://www.agwest.sk.ca/for-businesses/investment",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Ag-West Bio — Technology Commercialization Investment Fund: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": [
+    "agri",
+    "biotech"
+   ]
   },
   {
    "amount": "",
@@ -22183,7 +22230,8 @@
    "apply_url": "https://ised-isde.canada.ca/site/innovative-solutions-canada/en/testing-stream",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Innovative Solutions Canada — Testing stream: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -22433,7 +22481,12 @@
    "apply_url": "https://www.bincanada.ca/ourprocess",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Bioindustrial Innovation Canada: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": [
+    "materials",
+    "climate",
+    "biotech"
+   ]
   },
   {
    "amount": "",
@@ -22676,7 +22729,8 @@
    "apply_url": "https://www.parkdaleinnovates.org/en/programs/earlystagestartups",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Parkdale Centre for Innovation — Early Stage Startups: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -22755,7 +22809,8 @@
    "apply_url": "https://myportal.nohfc.ca/en/public/stream/?sdcid=189540f9-dc0d-ed11-b83d-000d3af4f400",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "INVEST North Program — Innovation Stream (NOHFC): program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -22796,7 +22851,8 @@
    "apply_url": "https://ised-isde.canada.ca/site/accelerated-growth-service/en/innovation-advisors",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Innovation Advisors (Accelerated Growth Service) — Saskatchewan: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -22914,7 +22970,8 @@
    "apply_url": "https://nrc.canada.ca/en/support-technology-innovation/financial-support-technology-innovation",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "NRC IRAP Financial Assistance: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -23032,7 +23089,8 @@
    "apply_url": "https://www.lab2market.ca/validate",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Lab2Market Validate: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -23156,7 +23214,8 @@
    "apply_url": "https://www.canada.ca/en/prairies-economic-development/services/funding/regional-innovation-ecosystems.html",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "PrairiesCan — Regional Innovation Ecosystems: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -23238,7 +23297,8 @@
    "apply_url": "https://www.canada.ca/en/atlantic-canada-opportunities/services/regional-economic-growth-through-innovation.html",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "ACOA — Regional Economic Growth through Innovation: Business Scale-up and Produc",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -23281,7 +23341,8 @@
    "apply_url": "https://nrc.canada.ca/en/support-technology-innovation/nrc-irap-funding-hire-young-graduates",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "NRC IRAP Youth Employment Program: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -23321,7 +23382,8 @@
    "apply_url": "https://fednor.canada.ca/en/our-programs/core-programs/regional-innovation-ecosystems",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "FedNor — REGI, Regional Innovation Ecosystems: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -23401,7 +23463,8 @@
    "apply_url": "https://pmemtl.com/en/services/innovations-investment-fund",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "PME MTL — Innovation Investment Fund: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -23687,7 +23750,8 @@
    "apply_url": "https://nrc.canada.ca/en/support-technology-innovation/nrc-irap-support-intellectual-property",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "NRC IRAP Support for Intellectual Property: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -24137,7 +24201,8 @@
    "apply_url": "https://albertainnovates.ca/about/innovation-ecosystem/regional-innovation-network/",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Regional Innovation Networks (Alberta Innovates): program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -24220,7 +24285,11 @@
    "apply_url": "https://nrc.canada.ca/en/support-technology-innovation/nrc-irap-support-clean-technology",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "NRC IRAP Clean Technology program: program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": [
+    "energy",
+    "climate"
+   ]
   },
   {
    "amount": "",
@@ -24385,7 +24454,8 @@
    "apply_url": "https://www.cfeasternontario.ca/sofii/program-overview",
    "source_url": "https://innovation.canada.ca/s/list-liste",
    "link_label": "Southern Ontario Fund for Investment in Innovation (SOFII): program page",
-   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there."
+   "link_note": "Listed in the Business Benefits Finder (innovation.canada.ca). We have not confirmed the details on the program's own page, so check them there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -24751,7 +24821,11 @@
    "apply_url": "https://greencentrecanada.com",
    "source_url": "https://innovateon.ca/full_list",
    "link_label": "GreenCentre Canada: website",
-   "link_note": "Found on the InnovateON directory. We have not read the program's own page, so check details there."
+   "link_note": "Found on the InnovateON directory. We have not read the program's own page, so check details there.",
+   "topics": [
+    "materials",
+    "climate"
+   ]
   },
   {
    "amount": "",
@@ -24831,7 +24905,8 @@
    "apply_url": "https://www.oc-innovation.ca",
    "source_url": "https://innovateon.ca/full_list",
    "link_label": "Ontario Centre of Innovation: website",
-   "link_note": "Found on the InnovateON directory. We have not read the program's own page, so check details there."
+   "link_note": "Found on the InnovateON directory. We have not read the program's own page, so check details there.",
+   "topics": []
   },
   {
    "amount": "",
@@ -24911,7 +24986,11 @@
    "apply_url": "https://www.oc-innovation.ca",
    "source_url": "https://innovateon.ca/full_list",
    "link_label": "Ontario Centre of Innovation: website",
-   "link_note": "Found on the InnovateON directory. We have not read the program's own page, so check details there."
+   "link_note": "Found on the InnovateON directory. We have not read the program's own page, so check details there.",
+   "topics": [
+    "biotech",
+    "health"
+   ]
   },
   {
    "amount": "",
@@ -29192,7 +29271,10 @@
    "apply_url": "https://natural-resources.canada.ca/funding-partnerships/energy-innovation-program-breakthrough-energy-solutions-canada-program-guide",
    "source_url": "https://natural-resources.canada.ca/funding-partnerships/energy-innovation-program-breakthrough-energy-solutions-canada-program-guide",
    "link_label": "NRCan: program page",
-   "link_note": "Read on NRCan's own page on 2026-11-21. The page shows this call as closed."
+   "link_note": "Read on NRCan's own page on 2026-11-21. The page shows this call as closed.",
+   "topics": [
+    "energy"
+   ]
   },
   {
    "amount": "$500,000 to $4,000,000 per project",
@@ -29232,7 +29314,10 @@
    "apply_url": "https://natural-resources.canada.ca/funding-partnerships/energy-innovation-program-clean-fuels-industrial-fuel-switching",
    "source_url": "https://natural-resources.canada.ca/funding-partnerships/energy-innovation-program-clean-fuels-industrial-fuel-switching",
    "link_label": "NRCan: program page",
-   "link_note": "Read on NRCan's own page on 2026-11-21. The page shows this call as closed."
+   "link_note": "Read on NRCan's own page on 2026-11-21. The page shows this call as closed.",
+   "topics": [
+    "energy"
+   ]
   },
   {
    "amount": "",
@@ -29272,7 +29357,10 @@
    "apply_url": "https://natural-resources.canada.ca/funding-partnerships/energy-innovation-program-renewable-energy-demonstrations-call",
    "source_url": "https://natural-resources.canada.ca/funding-partnerships/energy-innovation-program-renewable-energy-demonstrations-call",
    "link_label": "NRCan: program page",
-   "link_note": "Read on NRCan's own page on 2026-11-21. The page shows this call as closed."
+   "link_note": "Read on NRCan's own page on 2026-11-21. The page shows this call as closed.",
+   "topics": [
+    "energy"
+   ]
   },
   {
    "audiences": [],
@@ -29582,6 +29670,10 @@
    "link_note": "The program page, with the program guide and the open intake.",
    "about": [
     "Projects run up to 24 months"
+   ],
+   "topics": [
+    "health",
+    "medtech"
    ]
   },
   {
@@ -30268,6 +30360,11 @@
    "regions": [],
    "about": [
     "Government funding stacking cap of 75% of eligible costs; 5% project administration fee plus tax"
+   ],
+   "topics": [
+    "biotech",
+    "food",
+    "agri"
    ]
   },
   {
@@ -30319,7 +30416,14 @@
    "link_kind": "program",
    "link_note": "Listed by a third-party directory, not yet confirmed by Pathwai. Check eligibility and dates on this page.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": [
+    "manufacturing",
+    "energy",
+    "space",
+    "defence",
+    "materials"
+   ]
   },
   {
    "id": "alberta-export-expansion-program",
@@ -30616,7 +30720,11 @@
    "link_kind": "program",
    "link_note": "Listed by a third-party directory, not yet confirmed by Pathwai. Check eligibility and dates on this page.",
    "link_exact": true,
-   "regions": []
+   "regions": [],
+   "topics": [
+    "defence",
+    "deeptech"
+   ]
   },
   {
    "id": "clean-growth-hub",

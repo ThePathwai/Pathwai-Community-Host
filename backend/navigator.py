@@ -11,6 +11,7 @@ tests/test_navigator.py checks the two give identical answers on shared cases. C
 """
 from __future__ import annotations
 
+import functools
 import json
 import uuid
 import re
@@ -19,6 +20,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 DATA_FILE = Path(__file__).parent / "data" / "programs_ca.json"
+TOPICS_FILE = Path(__file__).parent / "data" / "topics.json"
 
 STAGES = ["idea", "prototype", "launched", "revenue", "growth"]
 STAGE_LABEL = {"idea": "idea", "prototype": "prototype", "launched": "just launched", "revenue": "earning revenue", "growth": "growing"}
@@ -287,6 +289,64 @@ def _gender(raw_gender: Any, audiences: List[str]) -> Tuple[str, List[str]]:
     return g, out
 
 
+# ---------- what the business is about: topics read from the founder's own words ----------
+# The ten sectors above are too coarse to tell "battery storage for utilities" from "a food delivery app". So the words a founder writes
+# about their business (one line, goal, the pitch) are read against a fixed list of topics (data/topics.json: a label and the words that
+# signal it), and a program's own name, summary and about text are read the same way. A shared topic lifts a program up the list and
+# says so in its reasons. It never rules a program out: the topic list can only add evidence, not take it away. The same list is
+# copied into frontend/src/lib/navigator.js and tests/test_navigator_parity.py keeps the two in step.
+TOPICS: Dict[str, Dict[str, Any]] = json.loads(TOPICS_FILE.read_text(encoding="utf-8"))
+TOPIC_LABEL = {k: v["label"] for k, v in TOPICS.items()}
+TOPIC_WEIGHT = 12000   # per shared topic, up to three: more than the sector focus (10000), less than a program made for the founder's group (25000)
+TOPIC_NEAR_WEIGHT = 5000   # per topic in the same family (energy and climate, health and biotech...), up to three
+
+
+@functools.lru_cache(maxsize=4096)
+def _topics_in_text(text: str) -> Tuple[str, ...]:
+    flat = " " + re.sub(r"[^a-z0-9]+", " ", text.lower()) + " "
+    found = []
+    for key, spec in TOPICS.items():
+        for w in spec["words"]:
+            # "word$" must be the whole word ("ai$" is "ai" but not "aim"); anything else matches the start of a word ("batter" is battery and batteries).
+            needle = " " + w[:-1] + " " if w.endswith("$") else " " + w
+            if needle in flat:
+                found.append(key)
+                break
+    return tuple(found)
+
+
+def topics_in(text: Any) -> List[str]:
+    """The topics (keys of TOPICS) a piece of text is about, in the list's own order."""
+    return list(_topics_in_text(str(text or "")))
+
+
+def program_topics(program: Dict[str, Any]) -> List[str]:
+    """What a program is about. A `topics` list on the program itself (set by hand, and an empty list means "open to any kind of business")
+    is the answer. Without one, it is read from the program's name, summary and about text."""
+    if isinstance(program.get("topics"), list):
+        return [t for t in program["topics"] if t in TOPICS]
+    about = program.get("about") or ""
+    if isinstance(about, list):
+        about = " ".join(str(x) for x in about)
+    return topics_in(" ".join([str(program.get("name") or ""), str(program.get("summary") or ""), str(about)]))
+
+
+# Programs added in bulk from a government listing carry no description, only "see the program's own site". Nobody has read what they focus on.
+_UNREAD_PHRASES = ("see the program's own site for eligibility", "see the organization's site for eligibility")
+
+
+def program_unread(program: Dict[str, Any]) -> bool:
+    if isinstance(program.get("topics"), list) or program.get("about"):
+        return False
+    summary = str(program.get("summary") or "").lower()
+    return any(x in summary for x in _UNREAD_PHRASES)
+
+
+def topic_labels(keys: List[str], cap: int = 3) -> str:
+    return _join([TOPIC_LABEL[k] for k in keys[:cap] if k in TOPIC_LABEL])
+
+
+
 def normalize_profile(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """Clamp whatever the browser sent into the small vocabulary the rules understand."""
     raw = raw or {}
@@ -304,6 +364,8 @@ def normalize_profile(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         audiences.append("student")
     if age is not None and age <= 29 and "youth" not in audiences:
         audiences.append("youth")
+    pitch = raw.get("pitch") if isinstance(raw.get("pitch"), dict) else {}
+    described = " ".join(str(x or "")[:600] for x in [raw.get("one_liner"), raw.get("goal"), pitch.get("problem"), pitch.get("solution"), pitch.get("market"), pitch.get("traction")])
     return {
         "stage": stage if stage in STAGES else "idea",
         "audiences": audiences,
@@ -317,6 +379,8 @@ def normalize_profile(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "student": student,
         "needs": _list(raw.get("needs"), NEEDS),
         "goal": str(raw.get("goal") or "").strip()[:500],
+        # Read from the founder's own words; a profile that was already normalised (it has no words left, only `topics`) keeps what was read.
+        "topics": [k for k in TOPICS if k in set(topics_in(described)) | set(raw.get("topics") if isinstance(raw.get("topics"), list) else [])],
     }
 
 
@@ -559,7 +623,12 @@ def evaluate(program: Dict[str, Any], profile: Dict[str, Any], today: Optional[d
         elif profile["sectors"]:
             add("no", "Focused on " + _join(sectors))
         else:
-            add("maybe", "Focused on " + _join(sectors) + "; add your sector to check.", "sectors")
+            # No sector picked: what the founder wrote about the business can stand in for it, but only to meet a focus, never to rule one out.
+            said = [s for s in sectors if s in {TOPICS[t]["sector"] for t in profile.get("topics") or []}]
+            if said:
+                add("yes", "Focused on " + _join(said) + ", which matches what you describe.")
+            else:
+                add("maybe", "Focused on " + _join(sectors) + "; add your sector to check.", "sectors")
     aud_hits = [a for a in profile["audiences"] if a in (program.get("audiences") or [])]
     if aud_hits and not restricted:
         add("yes", "Designed for " + _join([AUDIENCE_LABEL[a] for a in aud_hits]) + " founders.")
@@ -578,6 +647,21 @@ def evaluate(program: Dict[str, Any], profile: Dict[str, Any], today: Optional[d
             add("later", f"Needs at least {req['min_employees']} full-time employees.")
         else:
             add("yes", f"Needs at least {req['min_employees']} employees. You have them.")
+    # What the business is about (from the founder's own words), against what the program is about. A shared topic lifts the program and says
+    # so. A program set up by hand with a focus that has nothing in common with what the founder describes, or one nobody has read, is
+    # never called a good match: it is "worth a look" with the reason. Programs not set up by hand are only ever lifted, never marked down.
+    mine = profile.get("topics") or []
+    fit_topics: List[str] = []
+    near_topics: List[str] = []
+    if mine:
+        theirs = program_topics(program)
+        families = {TOPICS[t]["family"] for t in mine}
+        fit_topics = [t for t in theirs if t in mine]
+        near_topics = [t for t in theirs if t not in mine and TOPICS[t]["family"] in families]
+        if isinstance(program.get("topics"), list) and theirs and not fit_topics and not near_topics:
+            add("maybe", f"Focused on {topic_labels(theirs)}, which is not what you describe ({topic_labels(mine)}). Check it suits your business.")
+        elif program_unread(program):
+            add("maybe", "We have not read what this program focuses on, so we cannot say it fits what you describe. Check its page.")
     a_state = _worst(facets)
     blocking = next((f for f in facets if f["state"] == a_state), None)
     if a_state == "yes":
@@ -653,10 +737,11 @@ def evaluate(program: Dict[str, Any], profile: Dict[str, Any], today: Optional[d
     focused = (9 * len(hits)) // max(1, len([n for n in provides if n in NEEDS]))
     # Questions 1 to 3 answered yes: the more of them, the closer the fit (it only matters among "worth a look" programs, since every good match has all three).
     answered_yes = sum(1 for c in (apply_check, stage_check, need_check) if c["state"] == "yes")
-    score = live * 100000 + answered_yes * 15000 + len(tailored) * 25000 + len(focus) * 10000 + min(3, len(hits)) * 1000 + focused * 100 + urgency * 10 + trust
+    score = live * 100000 + answered_yes * 15000 + len(tailored) * 25000 + len(focus) * 10000 + min(3, len(fit_topics)) * TOPIC_WEIGHT + min(3, len(near_topics)) * TOPIC_NEAR_WEIGHT + min(3, len(hits)) * 1000 + focused * 100 + urgency * 10 + trust
 
     # Reasons and cautions are the same answers, flattened to sentences for the places that show one line.
-    reasons = tailored + ([need_check["text"]] if need_check["state"] == "yes" else []) + focus + ([timing_check["text"]] if timing_check["state"] == "yes" else []) + ([stage_check["text"]] if stage_check["state"] == "yes" else [])
+    topic_reason = ([f"Fits what you describe: {topic_labels(fit_topics)}."] if fit_topics else []) + ([f"Related to what you describe: {topic_labels(near_topics)}."] if near_topics else [])
+    reasons = tailored + ([need_check["text"]] if need_check["state"] == "yes" else []) + focus + topic_reason + ([timing_check["text"]] if timing_check["state"] == "yes" else []) + ([stage_check["text"]] if stage_check["state"] == "yes" else [])
     steps = [f["text"] for f in facets if f["state"] == "later"] + ([stage_check["text"]] if stage_check["state"] == "later" else [])
     cautions = steps + [f["text"] for f in facets if f["state"] in ("maybe", "no")]
     cautions += [c["text"] for c in (need_check, timing_check) if c["state"] != "yes"]
@@ -897,6 +982,7 @@ def route_plan(programs: List[Dict[str, Any]], raw_profile: Optional[Dict[str, A
         coming = {"stage": nxt, "label": STAGE_LABEL[nxt], "hint": STAGE_HINT[nxt], "programs": rows}
     return {
         "stage": profile["stage"], "label": STAGE_LABEL[profile["stage"]], "goal": profile["goal"], "needs": profile["needs"],
+        "described": [TOPIC_LABEL[t] for t in profile["topics"] if t in TOPIC_LABEL],
         "options": _route_options(ranked, profile),
         "steps": steps, "coming_up": coming, "next": nxt, "as_of": today.isoformat(),
     }
