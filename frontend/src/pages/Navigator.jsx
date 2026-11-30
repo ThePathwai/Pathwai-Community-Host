@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Bookmark, CalendarDays, Check, ChevronDown, Compass, EyeOff, Flag, LayoutGrid, Pencil, Rocket, Rows, Search, SlidersHorizontal, Users } from "../components/icons";
+import { ArrowRight, ArrowUp, Bookmark, CalendarDays, Check, ChevronDown, Compass, EyeOff, Flag, LayoutGrid, Pencil, Rocket, Rows, Search, SlidersHorizontal, Users } from "../components/icons";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { Wordmark, PoweredBy, Spinner, cx } from "../components/ui";
@@ -757,11 +757,32 @@ function InterestedTab({ itc, onOpen }) {
   );
 }
 
+// The search / ask bar at the top of Opportunities: type a question (or tap one) and the guide answers right here, in the "Ask the guide" tab.
+const ASK_IDEAS = ["What should I apply for next?", "What is closing soon?", "Am I eligible for IRAP?"];
+function AskBar({ onAsk }) {
+  const [q, setQ] = useState("");
+  const go = (text) => { const t = (text ?? q).trim(); if (t) { onAsk(t); setQ(""); } };
+  return (
+    <div className="mb-5" data-testid="ask-bar">
+      <form onSubmit={(e) => { e.preventDefault(); go(); }} className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-sm focus-within:border-ink/40">
+        <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+        <input className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-muted" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500}
+          placeholder="Ask the guide: what fits my business, what closes soon, am I eligible…" aria-label="Ask the guide" data-testid="ask-bar-input" />
+        <button type="submit" disabled={!q.trim()} aria-label="Ask" data-testid="ask-bar-send" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40" style={{ background: "var(--accent)", color: "var(--on-accent)" }}><ArrowUp className="h-4 w-4" aria-hidden /></button>
+      </form>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {ASK_IDEAS.map((i) => <button key={i} type="button" onClick={() => go(i)} className="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:text-ink">{i}</button>)}
+      </div>
+    </div>
+  );
+}
+
 export default function Navigator({ embedded }) {
   const { user, account } = useAuth();
   const [meta, setMeta] = useState(null);
   const [mine, setMine] = useState(null);   // the signed-in person's saved startup profile ({} when none yet); null while loading
   const [tab, setTab] = useState("path");
+  const [askQ, setAskQ] = useState(null);   // a question typed into the ask bar: opens the guide tab and asks it once
   const [startType, setStartType] = useState("");   // a catalog tile on the signed-out page opens Browse all with that kind already picked
   const [profile, setProfile] = useState(DEFAULT);
   const [res, setRes] = useState(null);
@@ -779,6 +800,7 @@ export default function Navigator({ embedded }) {
   const phone = useMedia("(max-width: 639px)");
   // No startup on the account yet means nothing can be picked for you: open on Browse, and leave "For you" out until there is a profile.
   useEffect(() => { if (generic && tab === "path") setTab("all"); }, [generic, tab]);
+  useEffect(() => { if (tab !== "ask" && askQ) setAskQ(null); }, [tab, askQ]);   // asked once: coming back to the tab later does not ask again
   const railed = !embedded;                       // on a wide screen the next step, saved programs and events sit in a side column
 
   useEffect(() => { document.title = "Opportunities · Pathwai"; api.get("/navigator/meta").then((r) => setMeta(r.data)).catch(() => setErr("The directory could not load. Please try again.")); }, []);
@@ -829,10 +851,11 @@ export default function Navigator({ embedded }) {
         <div data-tour="tabs" className="w-full max-sm:[&>div]:flex max-sm:[&>div]:w-full max-sm:[&>div]:overflow-visible max-sm:[&_button]:flex-1 max-sm:[&_button]:px-1.5 sm:w-auto"><Segmented items={[...(generic ? [] : [["path", "For you"]]), ["all", <><span className="sm:hidden">Browse</span><span className="hidden sm:inline">Browse all</span></>], ...(account ? [["saved", <><span className="sm:hidden">Saved{itc.interest.some((i) => i.state === "yes") ? ` · ${itc.interest.filter((i) => i.state === "yes").length}` : ""}</span><span className="hidden sm:inline">{itc.interest.some((i) => i.state === "yes") ? `Interested · ${itc.interest.filter((i) => i.state === "yes").length}` : "Interested"}</span></>]] : []), ["ask", <><span className="sm:hidden">Guide</span><span className="hidden sm:inline">Ask the guide</span></>]]} value={tab} onChange={setTab} /></div>
       </div>
 
+      {account && tab !== "ask" && <AskBar onAsk={(q) => { setAskQ({ q, n: Date.now() }); setTab("ask"); window.scrollTo({ top: 0 }); }} />}
       {eco?.wider && account && tab === "path" && <div className="mb-5"><ScopeSwitch eco={eco} scope={scope} onChange={setScope} total={res?.catalog_total} here={scope === "hub" ? (res ? (res.totals?.fit ?? null) : null) : null} /></div>}
       {err && <p className="mb-4 rounded-xl border border-red-500/40 p-3 text-sm text-red-500" role="alert">{err}</p>}
       {!meta ? <Spinner /> : tab === "all" ? <Directory startType={startType} meta={meta} onOpen={setOpen} imap={itc.byId} eco={eco} fitRes={res} account={account} hasProfile={!!account && !!mine?.stage} /> : tab === "saved" && account ? <InterestedTab itc={itc} onOpen={setOpen} /> : tab === "ask" ? (
-        <div className="mx-auto w-full max-w-3xl"><GuideChat className="h-[min(72dvh,680px)]" signedIn={!!account} hasProfile={!!mine?.stage} startupName={mine?.name} formProfile={account ? apiProfile : undefined} /></div>
+        <div className="mx-auto w-full max-w-3xl"><GuideChat key={askQ?.n || "ask"} className="h-[min(72dvh,680px)]" signedIn={!!account} hasProfile={!!mine?.stage} startupName={mine?.name} formProfile={account ? apiProfile : undefined} initialMessage={askQ?.q} /></div>
       ) : account ? (
         <div className="space-y-6">
           {mine === null ? <Spinner /> : <><ProfileBar mine={mine} meta={meta} />{!phone && <div className="mt-3 empty:hidden"><GenderNudge mine={mine} /></div>}</>}
