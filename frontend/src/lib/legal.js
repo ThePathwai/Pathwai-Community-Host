@@ -7,8 +7,8 @@
 // NOTE: this is an INTERIM, plain-language draft for the early-testing period. It is a plain-language starting draft written for a Canadian (Ontario) community platform. It is
 // not legal advice -- have a lawyer review it, and set REACT_APP_LEGAL_EMAIL / REACT_APP_LEGAL_ENTITY (build
 // variables) to your real contact address and operating entity before launch.
-export const LEGAL_VERSION = "2026-11-26-interim";
-export const LEGAL_EFFECTIVE = "November 26, 2026";
+export const LEGAL_VERSION = "2026-11-30-interim";
+export const LEGAL_EFFECTIVE = "November 30, 2026";
 export const LEGAL_EMAIL = process.env.REACT_APP_LEGAL_EMAIL || "privacy@pathwai.app";
 export const LEGAL_ENTITY = process.env.REACT_APP_LEGAL_ENTITY || "Pathwai";
 
@@ -125,6 +125,8 @@ export const PRIVACY = {
     ]],
     ["AI features", [
       "Pathwai's AI guide is not available yet. Before we switch on any feature that sends your questions or answers to an AI service, we will update this policy and tell you.",
+      "To pick resources that fit what your business does, we may send the short description you write about it to an AI service (OpenAI), only when you save your startup profile. That is your one-line description, your goal, and the problem, solution and market parts of your pitch, up to 1,500 characters. We never send your name, email, location, team size, traction figures, documents or anything else. The service returns only a short list of topics (for example \"clean energy\"), which we store on your profile and use to rank resources. We do not let the provider use this text to train its models. Editing or removing your description replaces the topics. If this is switched off, your resources are still picked from the keywords in your description, on our servers.",
+      "We also use an AI service to read the public web pages of programs, so we can say what each program is for. That reads only public pages and involves no personal information.",
     ]],
     ["Who is responsible for privacy", [
       `Our privacy lead is the Pathwai founder. Reach them at ${LEGAL_EMAIL}.`,

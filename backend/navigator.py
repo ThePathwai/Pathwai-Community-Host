@@ -430,7 +430,9 @@ def navigator_profile(account: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     if not st:
         return {}
     loc = str((account or {}).get("location") or "").split(",")[0].strip()
-    return {**st, "age": (account or {}).get("age"), "city": loc}
+    import founder_topics  # lazy: it imports this module
+    # `topics_read` (what a language model made of the description, see founder_topics.py) joins the keyword reader's topics, only while it still matches the words.
+    return {**st, "age": (account or {}).get("age"), "city": loc, "topics": founder_topics.topics_from(st)}
 
 
 STALE_OPEN_AFTER_DAYS = 21

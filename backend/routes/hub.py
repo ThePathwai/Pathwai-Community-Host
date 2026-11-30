@@ -24,6 +24,7 @@ from directory import find_all_for_email, find_by_id, list_all_people, person_by
 from .community_config import DEFAULT_CONFIG, THEME_PRESETS
 from .messages import _preview, _thread_out
 from navigator import clean_startup as _clean_startup
+import founder_topics
 import talent as tl
 from community_group import community_group
 from birthday import BirthdayError, age_from, clean_birthday
@@ -324,6 +325,8 @@ async def hub_update_profile(body: AccountProfileIn, acc: dict = Depends(require
     if "startup" in values:
         # {} (or nothing meaningful) clears it: "Remove" in the profile form sends exactly that.
         values["startup"] = _clean_startup(values["startup"], age=values.get("age", acc.get("age"))) if values["startup"] else {}
+        if values["startup"]:   # reads the description into topics when that is switched on (founder_topics.py); never blocks or fails the save
+            values["startup"] = await founder_topics.refresh(values["startup"], acc.get("startup"))
     values["profile_completed"] = True
     values["updated_at"] = _now()
     res = await hub_db().accounts.update_one({"id": acc["id"]}, {"$set": values})
