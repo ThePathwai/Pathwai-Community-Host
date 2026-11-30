@@ -89,6 +89,17 @@ export const TOPICS = {"energy": {"label": "clean energy", "family": "green", "s
 const TOPIC_LABEL = Object.fromEntries(Object.entries(TOPICS).map(([k, v]) => [k, v.label]));
 const TOPIC_WEIGHT = 12000;
 const TOPIC_NEAR_WEIGHT = 5000;
+const AI_WEIGHT = 8000;   // per grade point (0 to 3) when a language model has judged how closely a program fits the described business
+// Same shape check as clean_ai_fit in backend/navigator.py: anything else is dropped.
+function cleanAiFit(raw) {
+  const out = {};
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    Object.entries(raw).slice(0, 60).forEach(([pid, v]) => {
+      if (v && typeof v === "object" && !Array.isArray(v) && Number.isInteger(v.g) && v.g >= 0 && v.g <= 3) out[pid.slice(0, 120)] = { g: v.g, note: String(v.note || "").split(/\s+/).filter(Boolean).join(" ").slice(0, 160) };
+    });
+  }
+  return out;
+}
 const topicCache = new Map();
 function topicsInText(text) {
   if (topicCache.has(text)) return topicCache.get(text);
@@ -139,6 +150,7 @@ export function normalizeProfile(raw) {
     employees: toInt(raw.employees, 0, 100000), student, needs: lst(raw.needs, NEEDS), goal: String(raw.goal || "").trim().slice(0, 500),
     // Read from the founder's own words; a profile that was already normalised (no words left, only `topics`) keeps what was read.
     topics: Object.keys(TOPICS).filter((k) => read.has(k)),
+    ai_fit: cleanAiFit(raw.ai_fit),
   };
 }
 
@@ -298,6 +310,10 @@ export function evaluate(p, profile, today) {
     if (Array.isArray(p.topics) && theirs.length && !fitTopics.length && !nearTopics.length) add("maybe", `Focused on ${topicLabels(theirs)}, which is not what you describe (${topicLabels(mine)}). Check it suits your business.`);
     else if (programUnread(p)) add("maybe", "We have not read what this program focuses on, so we cannot say it fits what you describe. Check its page.");
   }
+  // A language model's grade of how closely this program fits the described business (0 to 3); see the same note in backend/navigator.py.
+  const ai = (profile.ai_fit || {})[p.id];
+  const aiGrade = ai ? ai.g : null;
+  if (ai && ai.g === 0 && programTopics(p).length && !(Array.isArray(p.topics) && p.topics.length === 0)) add("maybe", "Our reading of this program says it is about a different field than the one you describe. Check it suits your business.");
   const aState = worst(facets);
   const blocking = facets.find((f) => f.state === aState) || null;
   const aText = aState === "yes" ? (facets.length ? "You meet what they ask for." + (tailored.length || focus.length ? " " + [...tailored, ...focus][0] : "") : "Nothing rules you out.") : blocking.text;
@@ -352,9 +368,10 @@ export function evaluate(p, profile, today) {
   const trust = { official: 2, third_party: 1 }[p.verified || "unconfirmed"] ?? 0;
   const focused = Math.floor((9 * hits.length) / Math.max(1, provides.filter((n) => NEEDS.includes(n)).length));
   const answeredYes = [applyCheck, stageCheck, needCheck].filter((c) => c.state === "yes").length;
-  const score = live * 100000 + answeredYes * 15000 + tailored.length * 25000 + focus.length * 10000 + Math.min(3, fitTopics.length) * TOPIC_WEIGHT + Math.min(3, nearTopics.length) * TOPIC_NEAR_WEIGHT + Math.min(3, hits.length) * 1000 + focused * 100 + urgency * 10 + trust;
+  const score = live * 100000 + answeredYes * 15000 + tailored.length * 25000 + focus.length * 10000 + Math.min(3, fitTopics.length) * TOPIC_WEIGHT + Math.min(3, nearTopics.length) * TOPIC_NEAR_WEIGHT + (aiGrade || 0) * AI_WEIGHT + Math.min(3, hits.length) * 1000 + focused * 100 + urgency * 10 + trust;
 
-  const topicReason = [...(fitTopics.length ? [`Fits what you describe: ${topicLabels(fitTopics)}.`] : []), ...(nearTopics.length ? [`Related to what you describe: ${topicLabels(nearTopics)}.`] : [])];
+  const aiNote = ai && ai.g >= 2 && ai.note ? [ai.note] : [];
+  const topicReason = [...(fitTopics.length ? [`Fits what you describe: ${topicLabels(fitTopics)}.`] : []), ...(nearTopics.length ? [`Related to what you describe: ${topicLabels(nearTopics)}.`] : []), ...aiNote];
   const reasons = [...tailored, ...(needCheck.state === "yes" ? [needCheck.text] : []), ...focus, ...topicReason, ...(timingCheck.state === "yes" ? [timingCheck.text] : []), ...(stageCheck.state === "yes" ? [stageCheck.text] : [])].filter(Boolean);
   const steps = [...facets.filter((f) => f.state === "later").map((f) => f.text), ...(stageCheck.state === "later" ? [stageCheck.text] : [])];
   const cautions = [...steps, ...facets.filter((f) => f.state === "maybe" || f.state === "no").map((f) => f.text), ...[needCheck, timingCheck].filter((c) => c.state !== "yes").map((c) => c.text)];

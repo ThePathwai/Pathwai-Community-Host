@@ -6,6 +6,7 @@ admins add for their own community (Admin -> Programs). A community only shows u
 The matching rules live in navigator.py; this file is the plumbing around them."""
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import re
@@ -13,12 +14,14 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+import founder_topics
 import journey as jny
+import match_ai
 import navigator as nav
 import navigator_guide as guide
 from auth import client_ip, get_current_user, rate_limit, require_role
@@ -164,6 +167,34 @@ def _ai_on() -> bool:
     """The AI voice (the guide's answers and the plan summary, reworded from facts our own rules already chose) is on whenever an OpenAI key is set,
     and ENABLE_AI_CHAT=false turns it off. Without a key the guide still answers, in plain words, from the rules."""
     return os.environ.get("ENABLE_AI_CHAT", "").strip().lower() != "false" and bool(os.environ.get("OPENAI_API_KEY"))
+
+
+_GRADING: Dict[str, Any] = {}
+
+
+async def _graded(acc: Optional[dict]) -> Optional[dict]:
+    """The account with a language model's fresh grades of how closely the best candidates fit the founder's business (match_ai.py), made now if
+    they are missing or a week old or the profile changed. One account is never graded twice at once. Never raises, never makes anyone wait long."""
+    if not acc or not founder_topics.enabled() or not (acc.get("startup") or {}).get("stage"):
+        return acc
+    if not match_ai.is_stale(acc, datetime.now(timezone.utc)):
+        return acc
+    lock = _GRADING.setdefault(acc["id"], asyncio.Lock())
+    async with lock:
+        fresh = await hub_db().accounts.find_one({"id": acc["id"]}, {"_id": 0, "ai_fit": 1, "startup": 1}) or {}
+        acc = {**acc, "ai_fit": fresh.get("ai_fit"), "startup": fresh.get("startup") or acc.get("startup")}   # another request may have just done it
+        if not match_ai.is_stale(acc, datetime.now(timezone.utc)):
+            return acc
+        try:
+            doc = await match_ai.refresh(acc, await _mine_programs(acc))
+            if doc:
+                await hub_db().accounts.update_one({"id": acc["id"]}, {"$set": {"ai_fit": doc}})
+                acc = {**acc, "ai_fit": doc}
+        except Exception:  # noqa: BLE001
+            log.exception("navigator: grading skipped")
+    if len(_GRADING) > 2000:
+        _GRADING.clear()
+    return acc
 
 
 async def _polish(summary: str, result: Dict[str, Any]) -> Optional[str]:
@@ -327,6 +358,7 @@ async def _journey_payload(acc: Dict[str, Any], items: List[Dict[str, Any]]) -> 
 @router.get("/navigator/route")
 async def navigator_route(acc: dict = Depends(require_account)) -> Dict[str, Any]:
     """Your path: for each thing the founder wants next, the resources worth using, why, and the exact page. Plus what opens up next stage."""
+    acc = await _graded(acc)
     st = acc.get("startup") or {}
     return {"has_profile": bool(st.get("stage")), **nav.route_plan(await _mine_programs(acc), nav.navigator_profile(acc), acc.get("tracked") or [], date.today()), "tracked": acc.get("tracked") or [], "interest": acc.get("interest") or []}
 
@@ -395,7 +427,7 @@ async def navigator_chat(body: ChatIn, request: Request, acc: dict = Depends(req
 @router.post("/navigator/suggest")
 async def navigator_suggest(body: SuggestIn, request: Request) -> Dict[str, Any]:
     await rate_limit("navigator_suggest", client_ip(request), 120, 3600, "That's a lot of searches for now. Try again in a little while.")
-    acc = await account_from_request(request)  # signed in: what they said no to stays out of the suggestions
+    acc = await _graded(await account_from_request(request))  # signed in: what they said no to stays out of the suggestions
     # Signed in with a startup profile: the profile saved on the account IS the input, whatever the browser sent. This is what keeps
     # the suggestions tied to the person (a stale tab or a hand-edited request cannot change whose answers are used). Signed out, or
     # signed in with nothing saved yet, the form in the request is used.

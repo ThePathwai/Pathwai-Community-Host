@@ -42,6 +42,10 @@ def cases():
     for i, w in enumerate(words):
         out.append({"stage": ["idea", "prototype", "launched", "revenue"][i % 4], "needs": ["rd"] if i % 2 == 0 else ["rd", "funding"], "province": "ON", "incorporated": "yes", "employees": 3,
                     "one_liner": w, "goal": "scale up" if i % 3 == 0 else "", "pitch": {"problem": w[:40], "solution": w[10:]} if i % 2 else None})
+    grades = {"irap": {"g": 3, "note": "Backs early companies building new technology."}, "sif": {"g": 0, "note": ""}, "ovin-rd": {"g": 0, "note": ""}, "global-innovation-clusters": {"g": 2, "note": "  Open to  this field. "},
+              "bbf-nrc-irap-clean-technology-program": {"g": 1}, "bogus": {"g": 9}, "x": {"g": True}}
+    for st in ("idea", "prototype", "revenue"):   # a language model's grades (match_ai.py): the same re-ordering, reasons and cautions on both sides
+        out.append({"stage": st, "needs": ["rd", "funding"], "province": "ON", "incorporated": "yes", "employees": 4, "one_liner": "We store energy in sand", "ai_fit": grades})
     out.append({"stage": "idea", "needs": ["rd"], "topics": ["energy"]})   # an already-normalised profile keeps what was read
     out += [{}, {"stage": "wizard", "age": "x"}, {"stage": "growth", "employees": "12", "age": "30"}]
     return out

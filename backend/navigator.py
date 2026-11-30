@@ -299,6 +299,18 @@ TOPICS: Dict[str, Dict[str, Any]] = json.loads(TOPICS_FILE.read_text(encoding="u
 TOPIC_LABEL = {k: v["label"] for k, v in TOPICS.items()}
 TOPIC_WEIGHT = 12000   # per shared topic, up to three: more than the sector focus (10000), less than a program made for the founder's group (25000)
 TOPIC_NEAR_WEIGHT = 5000   # per topic in the same family (energy and climate, health and biotech...), up to three
+AI_WEIGHT = 8000   # per grade point (0 to 3) when a language model has judged how closely a program fits the described business (match_ai.py)
+
+
+def clean_ai_fit(raw: Any) -> Dict[str, Dict[str, Any]]:
+    """What a language model judged about how closely programs fit a founder's business: {program id: {"g": 0..3, "note": short text}}.
+    Anything that is not exactly that shape is dropped. It can only re-order and explain programs the rules already allow."""
+    out: Dict[str, Dict[str, Any]] = {}
+    if isinstance(raw, dict):
+        for pid, v in list(raw.items())[:60]:
+            if isinstance(pid, str) and isinstance(v, dict) and isinstance(v.get("g"), int) and not isinstance(v.get("g"), bool) and 0 <= v["g"] <= 3:
+                out[pid[:120]] = {"g": v["g"], "note": " ".join(str(v.get("note") or "").split())[:160]}
+    return out
 
 
 @functools.lru_cache(maxsize=4096)
@@ -381,6 +393,7 @@ def normalize_profile(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "goal": str(raw.get("goal") or "").strip()[:500],
         # Read from the founder's own words; a profile that was already normalised (it has no words left, only `topics`) keeps what was read.
         "topics": [k for k in TOPICS if k in set(topics_in(described)) | set(raw.get("topics") if isinstance(raw.get("topics"), list) else [])],
+        "ai_fit": clean_ai_fit(raw.get("ai_fit")),
     }
 
 
@@ -431,8 +444,10 @@ def navigator_profile(account: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         return {}
     loc = str((account or {}).get("location") or "").split(",")[0].strip()
     import founder_topics  # lazy: it imports this module
+    import match_ai
     # `topics_read` (what a language model made of the description, see founder_topics.py) joins the keyword reader's topics, only while it still matches the words.
-    return {**st, "age": (account or {}).get("age"), "city": loc, "topics": founder_topics.topics_from(st)}
+    return {**st, "age": (account or {}).get("age"), "city": loc, "topics": founder_topics.topics_from(st),
+            "ai_fit": match_ai.grades_from(account)}   # a language model's grades of how closely programs fit the described business, while they still match the profile
 
 
 STALE_OPEN_AFTER_DAYS = 21
@@ -664,6 +679,12 @@ def evaluate(program: Dict[str, Any], profile: Dict[str, Any], today: Optional[d
             add("maybe", f"Focused on {topic_labels(theirs)}, which is not what you describe ({topic_labels(mine)}). Check it suits your business.")
         elif program_unread(program):
             add("maybe", "We have not read what this program focuses on, so we cannot say it fits what you describe. Check its page.")
+    # A language model's grade of how closely this program fits the described business (0 to 3). It lifts programs it grades well and explains
+    # why. A 0 ("about a different field") only stops a program being called a good match, and never for one that is open to any business.
+    ai = (profile.get("ai_fit") or {}).get(program.get("id"))
+    ai_grade = ai["g"] if ai else None
+    if ai and ai["g"] == 0 and program_topics(program) and not (isinstance(program.get("topics"), list) and program["topics"] == []):
+        add("maybe", "Our reading of this program says it is about a different field than the one you describe. Check it suits your business.")
     a_state = _worst(facets)
     blocking = next((f for f in facets if f["state"] == a_state), None)
     if a_state == "yes":
@@ -739,10 +760,12 @@ def evaluate(program: Dict[str, Any], profile: Dict[str, Any], today: Optional[d
     focused = (9 * len(hits)) // max(1, len([n for n in provides if n in NEEDS]))
     # Questions 1 to 3 answered yes: the more of them, the closer the fit (it only matters among "worth a look" programs, since every good match has all three).
     answered_yes = sum(1 for c in (apply_check, stage_check, need_check) if c["state"] == "yes")
-    score = live * 100000 + answered_yes * 15000 + len(tailored) * 25000 + len(focus) * 10000 + min(3, len(fit_topics)) * TOPIC_WEIGHT + min(3, len(near_topics)) * TOPIC_NEAR_WEIGHT + min(3, len(hits)) * 1000 + focused * 100 + urgency * 10 + trust
+    score = live * 100000 + answered_yes * 15000 + len(tailored) * 25000 + len(focus) * 10000 + min(3, len(fit_topics)) * TOPIC_WEIGHT + min(3, len(near_topics)) * TOPIC_NEAR_WEIGHT + (ai_grade or 0) * AI_WEIGHT + min(3, len(hits)) * 1000 + focused * 100 + urgency * 10 + trust
 
     # Reasons and cautions are the same answers, flattened to sentences for the places that show one line.
     topic_reason = ([f"Fits what you describe: {topic_labels(fit_topics)}."] if fit_topics else []) + ([f"Related to what you describe: {topic_labels(near_topics)}."] if near_topics else [])
+    if ai and ai["g"] >= 2 and ai["note"]:
+        topic_reason = topic_reason + [ai["note"]]
     reasons = tailored + ([need_check["text"]] if need_check["state"] == "yes" else []) + focus + topic_reason + ([timing_check["text"]] if timing_check["state"] == "yes" else []) + ([stage_check["text"]] if stage_check["state"] == "yes" else [])
     steps = [f["text"] for f in facets if f["state"] == "later"] + ([stage_check["text"]] if stage_check["state"] == "later" else [])
     cautions = steps + [f["text"] for f in facets if f["state"] in ("maybe", "no")]
