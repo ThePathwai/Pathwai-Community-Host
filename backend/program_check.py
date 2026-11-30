@@ -364,6 +364,12 @@ def merge_check(program: Dict[str, Any], chk: Optional[Dict[str, Any]]) -> Dict[
         if t:
             out["status"], out["deadline"] = t["status"], t["deadline"]
             pc["timing"] = {"status": t["status"], "evidence": t["evidence"]}
+        # What the program is for, read from its page (program_topics.py). A focus set by hand in the catalog always wins; a page the reader could
+        # not make sense of leaves the entry as "not read", never a guess.
+        lt = chk.get("llm_topics") or {}
+        if not isinstance(program.get("topics"), list) and isinstance(lt.get("topics"), list):
+            out["topics"] = list(lt["topics"])
+            pc["topics"] = {"source": "page", "evidence": lt.get("quote") or ""}
         out["verified"] = "official"
         out["last_checked"] = (chk.get("checked_at") or "")[:10] or program.get("last_checked")
     else:

@@ -15,6 +15,7 @@ from urllib.parse import urldefrag, urlparse
 
 import navigator as nav
 import program_check as pc
+import program_topics as pt
 from safe_fetch import FetchError, fetch_page
 
 log = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ RETRY_AFTER = timedelta(hours=6)
 PER_PASS = 70            # pages per hourly pass, so the whole list is covered in a few hours and each site is hit gently
 KEEP_AFTER_FAILS = 3     # a page that fails this many times in a row stops being trusted
 # Bump when the reading rules change: the next start then re-reads everything instead of waiting a day.
-RULES_VERSION = "2026-11-23-pagecheck-2"
+RULES_VERSION = "2026-11-30-pagecheck-3"
 
 
 def enabled() -> bool:
@@ -69,7 +70,7 @@ def _fetcher() -> Callable[..., Awaitable[str]]:
     return f
 
 
-async def check_program(db, program: Dict[str, Any], *, fetch: Callable[..., Awaitable[str]], robots: Dict[str, Any], now: datetime) -> Dict[str, Any]:
+async def check_program(db, program: Dict[str, Any], *, fetch: Callable[..., Awaitable[str]], robots: Dict[str, Any], now: datetime, ask: Optional[pt.Ask] = None) -> Dict[str, Any]:
     url = urldefrag(program.get("apply_url") or "")[0]
     prev = await db.program_checks.find_one({"id": program["id"]}) or None
     stamp = {"tried_at": now.isoformat(), "rules": RULES_VERSION}
@@ -97,13 +98,26 @@ async def check_program(db, program: Dict[str, Any], *, fetch: Callable[..., Awa
         chk["changed_at"] = prev["changed_at"]
     if not chk["ok"] and prev and prev.get("ok") and int(prev.get("fail_count", 0)) + 1 < KEEP_AFTER_FAILS:
         return {**{k: v for k, v in prev.items() if k != "_id"}, "stale": True, "last_error": chk.get("problem", ""), "fail_count": int(prev.get("fail_count", 0)) + 1, **stamp}
-    return {**chk, "fail_count": 0, "stale": False, **stamp}
+    out = {**chk, "fail_count": 0, "stale": False, **stamp}
+    # What the program is for, read from its page by a language model (program_topics.py); kept as-is while the page has not changed.
+    prev_topics = (prev or {}).get("llm_topics")
+    if prev_topics:
+        out["llm_topics"] = prev_topics
+    if out["ok"] and ask is not None:
+        model = pc.parse_page(html)
+        if pt.needs_reading(program, prev, model):
+            got = await pt.read_topics(program, model, ask)
+            if got is not None:
+                out["llm_topics"] = got
+    return out
 
 
 async def refresh_all(db, *, programs: Optional[List[Dict[str, Any]]] = None, fetch: Optional[Callable[..., Awaitable[str]]] = None, only: Optional[str] = None,
                       delay: float = 3.0, limit: Optional[int] = None, now: Optional[datetime] = None,
-                      sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep) -> Dict[str, Any]:
+                      sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep, ask: Optional[pt.Ask] = None) -> Dict[str, Any]:
     now = now or datetime.now(timezone.utc)
+    if ask is None and pt.enabled():
+        ask = pt.openai_ask()
     fetch = fetch or _fetcher()
     programs = programs if programs is not None else nav.load_catalog()["programs"]
     robots: Dict[str, Any] = {}
@@ -118,7 +132,7 @@ async def refresh_all(db, *, programs: Optional[List[Dict[str, Any]]] = None, fe
             break
         if done and delay:
             await sleep(delay)
-        chk = await check_program(db, p, fetch=fetch, robots=robots, now=now)
+        chk = await check_program(db, p, fetch=fetch, robots=robots, now=now, ask=ask)
         await db.program_checks.update_one({"id": p["id"]}, {"$set": chk}, upsert=True)
         done += 1
         ok += 1 if chk.get("ok") and not chk.get("stale") else 0
@@ -138,7 +152,8 @@ def summarize(checks: Dict[str, Dict[str, Any]], programs: List[Dict[str, Any]])
                 for p in programs if not (checks.get(p["id"]) or {}).get("ok") or (checks.get(p["id"]) or {}).get("stale")]
     return {"programs": len(programs), "read": len(ok), "with_link_to_section": sum(1 for c in ok if c.get("section")),
             "requirements_confirmed": sum(1 for c in ok for r in c.get("requirements", []) if r.get("confirmed")),
-            "requirements_total": sum(len(c.get("requirements", [])) for c in ok), "last_read": last[:10], "problems": problems}
+            "requirements_total": sum(len(c.get("requirements", [])) for c in ok),
+            "topics_read": sum(1 for c in ok if isinstance((c.get("llm_topics") or {}).get("topics"), list)), "last_read": last[:10], "problems": problems}
 
 
 async def program_checks_loop(get_db: Callable[[], Any]) -> None:
