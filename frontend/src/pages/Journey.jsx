@@ -10,6 +10,7 @@ import { isStageLine, STAGE_LABEL } from "../lib/navigator";
 import { pickMove, prepFor, prepHeading, thenPicks, whyFirst } from "../lib/nextMove";
 import AccountShell from "../components/AccountShell";
 import Outcomes from "../components/Outcomes";
+import Timeline from "../components/Timeline";
 import { Status } from "../components/NavBits";
 import { DeadlineChip, ProgramDrawer, TypeTile, linkVerb } from "../components/ProgramCards";
 import { Spinner, cx } from "../components/ui";
@@ -330,6 +331,7 @@ export default function Journey({ embedded }) {
             : (
               <>
                 {mv && <NextMove move={mv} why={whyFirst(mv, data.steps)} prep={prepFor(mv.r)} then={then} onOpen={setOpen} onTrack={mark} />}
+                <Timeline steps={data.steps} onOpen={setOpen} onTrack={mark} />
                 <div className="flex flex-col gap-4">
                   {data.steps.map((s, i) => <Step key={s.need} n={i + 1} step={s} onOpen={setOpen} onTrack={mark} startId={move && !move.mine ? move.id : ""} />)}
                 </div>
