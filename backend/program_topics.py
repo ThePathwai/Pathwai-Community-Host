@@ -113,7 +113,8 @@ def openai_ask() -> Ask:
     """The real call: OpenAI chat completions in JSON mode. The key comes from the environment and is never logged."""
     key = os.environ.get("OPENAI_API_KEY", "")
     base = (os.environ.get("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
-    model = os.environ.get("PROGRAM_TOPICS_MODEL") or os.environ.get("LLM_MODEL") or DEFAULT_MODEL
+    import llm   # lazy: keeps this module importable on its own
+    model = llm.guard_model(os.environ.get("PROGRAM_TOPICS_MODEL") or os.environ.get("LLM_MODEL") or DEFAULT_MODEL)   # never a data-sharing tier
 
     async def ask(system: str, user: str) -> str:
         async with httpx.AsyncClient(timeout=60) as c:

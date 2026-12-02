@@ -10,6 +10,7 @@ import { isStageLine, STAGE_LABEL } from "../lib/navigator";
 import { pickMove, prepFor, prepHeading, thenPicks, whyFirst } from "../lib/nextMove";
 import AccountShell from "../components/AccountShell";
 import Outcomes from "../components/Outcomes";
+import MuseTasks from "../components/MuseTasks";
 import Timeline from "../components/Timeline";
 import { Status } from "../components/NavBits";
 import { DeadlineChip, ProgramDrawer, TypeTile, linkVerb } from "../components/ProgramCards";
@@ -335,6 +336,7 @@ export default function Journey({ embedded }) {
                 <div className="flex flex-col gap-4">
                   {data.steps.map((s, i) => <Step key={s.need} n={i + 1} step={s} onOpen={setOpen} onTrack={mark} startId={move && !move.mine ? move.id : ""} />)}
                 </div>
+                <MuseTasks programs={data.steps.flatMap((s) => s.resources).map((r) => ({ id: r.id, name: r.name }))} />
                 <p className="mt-4 text-sm text-muted">Want a different mix? <button type="button" onClick={() => go("needs")} className="font-semibold underline hover:text-ink">Change what you need</button></p>
               </>
             )}
