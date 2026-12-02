@@ -20,6 +20,12 @@ const STEPS = [
   ["Advisors focus", "Routine questions are answered. Your team takes the rest."],
 ];
 
+const ASSISTANT = [
+  ["It prepares", "Applications are drafted from the founder's profile. If something is missing, it asks."],
+  ["You approve", "Nothing goes anywhere until the founder has read it, changed what they like, and said yes."],
+  ["It follows up", "A couple of weeks later it checks in: did you hear back? Then the plan updates."],
+];
+
 const TABS = [["hub", "Knows your hub"], ["current", "Stays current"], ["team", "Frees your team"]];
 
 const STORY = {
@@ -85,7 +91,7 @@ export default function Site() {
           <h1 className="mx-auto text-[2.6rem] leading-[1.05] sm:text-7xl lg:text-8xl" style={{ textWrap: "balance" }}>
             A venture advisor for every innovation hub.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-muted sm:mt-5 sm:text-xl">Pathwai knows your hub's own programs, keeps each founder's plan current, and leaves your team the hard conversations. Hub by hub, it becomes one national system.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-base text-muted sm:mt-5 sm:text-xl">Pathwai knows your hub's own programs and builds each founder's plan. Then an AI assistant helps carry the plan out, one approved step at a time. Your team keeps the hard conversations. Hub by hub, it becomes one national system.</p>
           <AskBox />
           <div className="mx-auto mt-7 grid max-w-sm grid-cols-2 gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center">
             <Link to="/contact" className="btn-primary col-span-2 !px-6 !py-3 text-base sm:col-span-1" data-testid="site-incubators">Bring Pathwai to your hub<ArrowRight className="h-4 w-4" aria-hidden /></Link>
@@ -106,6 +112,14 @@ export default function Site() {
 
       <Section id="see" eyebrow="See it in action" title="What a search can't do." sub="Any founder can search. Pathwai knows your hub, keeps the plan current, and frees your team for the hard conversations.">
         <Story />
+      </Section>
+
+      <Section id="assistant" eyebrow="From plan to action" title="An assistant that helps you do the work." sub="Advice only helps if it gets done. Pathwai's AI assistant helps founders carry out their plan, one approved step at a time.">
+        <ol className="grid gap-4 sm:grid-cols-3" data-testid="site-assistant">
+          {ASSISTANT.map(([t, d], i) => (
+            <li key={t} className="card flex flex-col gap-2 !p-7"><p className="eyebrow">Step {String(i + 1).padStart(2, "0")}</p><h3 className="mt-3 text-2xl">{t}</h3><p className="text-sm text-muted">{d}</p></li>
+          ))}
+        </ol>
       </Section>
 
       <Section id="network" eyebrow="How it grows" title="One hub at a time. One national system in the end." sub="Each hub keeps its own advisor. Together they become one network.">
