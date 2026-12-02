@@ -313,7 +313,6 @@ export function evaluate(p, profile, today) {
   // A language model's grade of how closely this program fits the described business (0 to 3); see the same note in backend/navigator.py.
   const ai = (profile.ai_fit || {})[p.id];
   const aiGrade = ai ? ai.g : null;
-  if (ai && ai.g === 0 && programTopics(p).length && !(Array.isArray(p.topics) && p.topics.length === 0)) add("maybe", "Our reading of this program says it is about a different field than the one you describe. Check it suits your business.");
   const aState = worst(facets);
   const blocking = facets.find((f) => f.state === aState) || null;
   const aText = aState === "yes" ? (facets.length ? "You meet what they ask for." + (tailored.length || focus.length ? " " + [...tailored, ...focus][0] : "") : "Nothing rules you out.") : blocking.text;

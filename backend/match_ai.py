@@ -7,7 +7,8 @@ explain; they never decide eligibility:
 
   * the model only ever sees programs the rules already allow, and can only answer about those ids;
   * a grade is a whole number 0 to 3 and nothing else is accepted; a reason must not contain a figure that is not in what the model was given;
-  * grade 0 only stops a program being called a good match (never one set to "open to any business"); high grades lift and explain;
+  * grades only ever lift and explain: nothing is marked down and no caution is raised on a model's opinion alone (a caution must rest on
+    something stated, like a program's own focus);
   * on any failure nothing changes: the rules and the topic reader carry on alone.
 
 What is sent (only when founder_topics.enabled(), the same switch and the same words as the description reader, plus stage, needs and province):

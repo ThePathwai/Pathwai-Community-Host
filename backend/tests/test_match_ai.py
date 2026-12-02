@@ -73,23 +73,22 @@ def test_garbage_answers_keep_nothing():
         assert ma.judge(bad, cands, ST) is None
 
 
-def test_a_high_grade_lifts_and_explains_and_a_zero_stops_good_match():
+def test_a_high_grade_lifts_and_explains():
     prof = nav.navigator_profile(ACC)
     base = nav.suggest(PROGRAMS, prof, TODAY, limit=700)
-    row = next(r for r in base["matches"] if r["fit"] == "strong" and BY[r["id"]].get("topics") != [] and nav.program_topics(BY[r["id"]]))
+    row = next(r for r in base["matches"] if r["fit"] == "strong" and nav.program_topics(BY[r["id"]]))
     lifted = nav.suggest(PROGRAMS, {**prof, "ai_fit": {row["id"]: {"g": 3, "note": "Backs companies building heat storage."}}}, TODAY, limit=700)
     r2 = next(r for r in lifted["matches"] if r["id"] == row["id"])
     assert r2["score"] == row["score"] + 3 * nav.AI_WEIGHT and "Backs companies building heat storage." in r2["reasons"]
-    zero = nav.suggest(PROGRAMS, {**prof, "ai_fit": {row["id"]: {"g": 0, "note": ""}}}, TODAY, limit=700)
-    r3 = next(r for r in zero["matches"] if r["id"] == row["id"])
-    assert r3["fit"] == "possible" and any("different field" in c for c in r3["cautions"])
 
 
-def test_a_zero_never_demotes_a_program_open_to_any_business():
+def test_a_zero_grade_never_marks_anything_down_or_raises_a_caution():
     prof = nav.navigator_profile(ACC)
-    row = next(r for r in nav.suggest(PROGRAMS, prof, TODAY, limit=700)["matches"] if BY[r["id"]].get("topics") == [] and r["fit"] == "strong")
-    r2 = next(r for r in nav.suggest(PROGRAMS, {**prof, "ai_fit": {row["id"]: {"g": 0, "note": ""}}}, TODAY, limit=700)["matches"] if r["id"] == row["id"])
-    assert r2["fit"] == "strong"
+    base = nav.suggest(PROGRAMS, prof, TODAY, limit=700)
+    zeros = {p["id"]: {"g": 0, "note": ""} for p in PROGRAMS}
+    after = nav.suggest(PROGRAMS, {**prof, "ai_fit": zeros}, TODAY, limit=700)
+    shape = lambda res: [(r["id"], r["fit"], r["score"], r["cautions"]) for r in res["matches"] + res.get("more", [])]
+    assert shape(after) == shape(base)
 
 
 def test_grades_can_never_make_an_ineligible_program_eligible():

@@ -679,12 +679,11 @@ def evaluate(program: Dict[str, Any], profile: Dict[str, Any], today: Optional[d
             add("maybe", f"Focused on {topic_labels(theirs)}, which is not what you describe ({topic_labels(mine)}). Check it suits your business.")
         elif program_unread(program):
             add("maybe", "We have not read what this program focuses on, so we cannot say it fits what you describe. Check its page.")
-    # A language model's grade of how closely this program fits the described business (0 to 3). It lifts programs it grades well and explains
-    # why. A 0 ("about a different field") only stops a program being called a good match, and never for one that is open to any business.
+    # A language model's grade of how closely this program fits the described business (0 to 3). It only ever lifts programs it grades well and
+    # explains why. It never marks anything down or raises a caution: a caution has to rest on something stated (a program's own focus, a
+    # requirement), and a model's opinion with nothing to point to is not that.
     ai = (profile.get("ai_fit") or {}).get(program.get("id"))
     ai_grade = ai["g"] if ai else None
-    if ai and ai["g"] == 0 and program_topics(program) and not (isinstance(program.get("topics"), list) and program["topics"] == []):
-        add("maybe", "Our reading of this program says it is about a different field than the one you describe. Check it suits your business.")
     a_state = _worst(facets)
     blocking = next((f for f in facets if f["state"] == a_state), None)
     if a_state == "yes":
