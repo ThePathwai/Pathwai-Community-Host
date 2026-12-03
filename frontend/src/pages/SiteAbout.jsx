@@ -29,7 +29,7 @@ const WHY = [
 export default function SiteAbout() {
   return (
     <SiteShell title="About">
-      <PageTop eyebrow="About Pathwai" title="A venture advisor for every hub." sub="Pathwai gives each innovation hub its own venture advisor, so founders get clear next steps and advisors get time for the work only people can do. An AI assistant handles the paperwork and follow-ups alongside them. As more hubs join, the same system becomes national." />
+      <PageTop eyebrow="About Pathwai" title="A venture advisor for every hub." sub="Pathwai gives each innovation hub its own venture advisor, so founders get clear next steps and advisors get time for the work only people can do. As more hubs join, the same system becomes national." />
 
       <Section className="!pt-6">
         <div className="grid gap-4 sm:grid-cols-3" data-testid="site-about">
