@@ -91,7 +91,7 @@ export default function Site() {
           <h1 className="mx-auto text-[2.6rem] leading-[1.05] sm:text-7xl lg:text-8xl" style={{ textWrap: "balance" }}>
             A venture advisor for every innovation hub.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-muted sm:mt-5 sm:text-xl">Pathwai handles the routine parts of advising: it knows your hub's own programs, builds each founder's plan, and keeps it moving. Your advisors spend their time on the work that needs a person. Hub by hub, it becomes one national system.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-base text-muted sm:mt-5 sm:text-xl">Pathwai works with your advisors, not instead of them. It does the groundwork between meetings: finding the right programs, keeping each founder's plan current, and preparing the next step, so every conversation starts further along. Hub by hub, it becomes one national system.</p>
           <AskBox />
           <div className="mx-auto mt-7 grid max-w-sm grid-cols-2 gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center">
             <Link to="/contact" className="btn-primary col-span-2 !px-6 !py-3 text-base sm:col-span-1" data-testid="site-incubators">Bring Pathwai to your hub<ArrowRight className="h-4 w-4" aria-hidden /></Link>
@@ -114,7 +114,7 @@ export default function Site() {
         <Story />
       </Section>
 
-      <Section id="action" eyebrow="From plan to action" title="A plan that gets done." sub="Pathwai takes the routine follow-up off your advisors. Founders enter their business once, and every application starts from there.">
+      <Section id="action" eyebrow="From plan to action" title="A plan that gets done." sub="Founders enter their business once, and every application starts from there. Between meetings, the plan keeps moving.">
         <ol className="grid gap-4 sm:grid-cols-3" data-testid="site-action">
           {ACTION.map(([t, d], i) => (
             <li key={t} className="card flex flex-col gap-2 !p-7"><p className="eyebrow">Step {String(i + 1).padStart(2, "0")}</p><h3 className="mt-3 text-2xl">{t}</h3><p className="text-sm text-muted">{d}</p></li>
