@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, CalendarDays, Compass, Gift, Users } from "../com
 import { api, errMsg } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import posthog, { posthogEnabled, posthogLogger } from "../lib/posthog";
-import { DEMO_COMMUNITIES, TEST_FOUNDERS, demoRole, inDemoTab, isDemo, leaveDemo, startDemo, testFounderEmail } from "../lib/demo";
+import { DEMO_COMMUNITIES, TEST_FOUNDERS, TEST_FOUNDER_CARDS, demoRole, inDemoTab, isDemo, leaveDemo, startDemo, testFounderEmail } from "../lib/demo";
 import { applyBrand } from "../lib/theme";
 import crowd from "../assets/crowd.jpg";
 import { Button, Card, Field, Input, MembershipStatusCard, PoweredBy, Wordmark, cx } from "../components/ui";
@@ -207,6 +207,20 @@ export default function Login() {
                   <p className="-mt-1 text-center text-xs text-muted">Enter your own business and get directions built around it.</p>
                   <button type="button" className="flex items-center justify-center gap-2 rounded-lg border border-line px-3 py-3 text-sm font-semibold hover:bg-ink/5" data-testid="demo-look-around" onClick={() => startDemo("member", c.slug)}>Look around<ArrowRight className="h-4 w-4" aria-hidden /></button>
                   <p className="-mt-1 text-center text-xs text-muted">Open a ready-made founder with a finished plan.</p>
+                </div>
+              </div>))}
+
+            {demoShown === "hub" && DEMO_COMMUNITIES.filter((c) => c.featured).slice(0, 1).map((c) => (
+              <div key={"test-" + c.slug} className="rounded-xl border border-line bg-surface p-4" data-testid="demo-test-founders">
+                <p className="eyebrow">Test founders</p>
+                <p className="mt-1 text-sm text-muted">Three invented founders with full profiles, for trying the same questions side by side.</p>
+                <div className="mt-3 grid gap-2">
+                  {TEST_FOUNDER_CARDS.map((t) => (
+                    <button key={t.key} type="button" className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5 text-left hover:bg-ink/5" data-testid={`demo-test-${t.key}`} onClick={() => startDemo(t.key, c.slug)}>
+                      <span className="min-w-0"><span className="block text-sm font-semibold">{t.name}</span><span className="block text-xs text-muted">{t.line}</span></span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+                    </button>
+                  ))}
                 </div>
               </div>))}
 

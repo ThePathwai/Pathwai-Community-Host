@@ -13,6 +13,11 @@ export const isDemo = () => process.env.REACT_APP_PREVIEW === "true" || get() ==
 
 // Three invented founders for side-by-side testing, opened by /login?demo=<key>&c=<hub slug>. Not listed on the demo page. Their profiles are in preview/navigatorMock.js.
 export const TEST_FOUNDERS = ["amara", "daniel", "marguerite"];
+export const TEST_FOUNDER_CARDS = [
+  { key: "amara", name: "Amara Okafor-Reid", line: "Toronto · health tech · prototype · not incorporated" },
+  { key: "daniel", name: "Daniel Cho", line: "Ontario · cleantech hardware · prototype · student" },
+  { key: "marguerite", name: "Marguerite Leblanc-Savoie", line: "New Brunswick · farm equipment · earning revenue" },
+];
 export const testFounderEmail = (key) => `${key}@yourcommunity.app`;
 
 // A link like /login?demo=founder starts the demo too (so it can be shared, e.g. from a website button).
