@@ -13,7 +13,7 @@ import { classesHandler, newClassesState } from "./classes";
 import { eventsImport, guestsImport } from "./importMock";
 import { segments, smsBody } from "../lib/messaging";
 import { teamsHandler } from "./teams";
-import { navigatorCall, cleanStartup, DEMO_STARTUP, demoJourney } from "./navigatorMock";
+import { navigatorCall, cleanStartup, DEMO_STARTUP, demoJourney, TEST_FOUNDER_DATA } from "./navigatorMock";
 import { eventsCall } from "./eventsMock";
 import { sampleListCard, sampleProfile, talentCall } from "./talentMock";
 
@@ -30,6 +30,8 @@ const ACCOUNTS = { "demo@yourcommunity.app": { name: "Fife Ashley-Dejo", role: "
 // and of grace (the C3 Film Team demo, see c3film.js); demo@ is a plain member everywhere except Toronto Tech
 // Collective, where it's the founding admin — the "vice versa" half. See ADMIN_OF below.
 const BASE = { "demo@yourcommunity.app": { playr: "approved", grace: "approved", "the-village": "approved", "club-pto": "approved", "toronto-tech-collective": "approved", unity: "approved", [YVETTA_SLUG]: "approved", [HYROX_SLUG]: "approved", [HUB_SLUG]: "approved" }, "admin@yourcommunity.app": { playr: "approved", grace: "approved", "the-village": "approved", "club-pto": "approved", unity: "approved", [YVETTA_SLUG]: "approved", [HYROX_SLUG]: "approved", [HUB_SLUG]: "approved" }, "host@thevillage.example": { "the-village": "approved" }, "founder@yourcommunity.app": { [HUB_SLUG]: "approved" } };
+// The invented test founders (see TEST_FOUNDER_DATA): signed in by /login?demo=<key>, each a member of the demo hub like the sample founder.
+Object.entries(TEST_FOUNDER_DATA).forEach(([email, t]) => { ACCOUNTS[email] = { name: t.name, role: "member" }; BASE[email] = { [HUB_SLUG]: "approved" }; });
 const ADMIN_OF = { "admin@yourcommunity.app": ["playr", "grace", "the-village", "club-pto", "unity", YVETTA_SLUG, HYROX_SLUG, HUB_SLUG], "demo@yourcommunity.app": ["toronto-tech-collective"], "host@thevillage.example": ["the-village"] };
 const memStatus = (email, slug) => (S.extra.join || {})[email + "|" + slug] || (BASE[email] || {})[slug] || "none";
 const isAdminHere = () => (ADMIN_OF[S.email] || []).includes(slugOf());
@@ -625,7 +627,9 @@ function computePeople(limit = 8, everyone = false) {
     }));
 }
 
-const seedDemoStartup = (email) => { const m = (S.extra.acctProfile = S.extra.acctProfile || {}); if ((email === "demo@yourcommunity.app" || email === "founder@yourcommunity.app") && !("startup" in (m[email] || {}))) m[email] = { title: "Co-founder", company: "Bright Court", location: "Toronto, ON", age: 31, bio: "Building booking and league tools for community sports groups. Previously ran club nights and leagues across the GTA.", skill_set: ["Community building", "Product", "Partnerships"], interests_hobbies: ["Padel", "Running", "Live music"], goals: ["Launch in a second city", "Find a marketplace mentor"], support_needs: ["Seed funding intros", "Pilot partners"], ...(m[email] || {}), startup: DEMO_STARTUP, journey: demoJourney(new Date().toISOString().slice(0, 10)) }; };
+const seedDemoStartup = (email) => { const m = (S.extra.acctProfile = S.extra.acctProfile || {});
+  const t = TEST_FOUNDER_DATA[email];
+  if (t) { if (!("startup" in (m[email] || {}))) { const { name, ...own } = t; m[email] = { ...own, goals: [], support_needs: [], ...(m[email] || {}), plan: null, tracked: [], interest: [], journey: [], nav_seen: [] }; } return; } if ((email === "demo@yourcommunity.app" || email === "founder@yourcommunity.app") && !("startup" in (m[email] || {}))) m[email] = { title: "Co-founder", company: "Bright Court", location: "Toronto, ON", age: 31, bio: "Building booking and league tools for community sports groups. Previously ran club nights and leagues across the GTA.", skill_set: ["Community building", "Product", "Partnerships"], interests_hobbies: ["Padel", "Running", "Live music"], goals: ["Launch in a second city", "Find a marketplace mentor"], support_needs: ["Seed funding intros", "Pilot partners"], ...(m[email] || {}), startup: DEMO_STARTUP, journey: demoJourney(new Date().toISOString().slice(0, 10)) }; };
 const navCtx = (config) => ({ account: S.role ? (((S.extra.acctProfile = S.extra.acctProfile || {})[S.email] = S.extra.acctProfile[S.email] || {})) : null, config, ok, fail, slug: slugOf(), signedIn: !!S.role, isAdmin: !!S.role && isAdminHere(), store: (S.extra.nav = S.extra.nav || {}), communityInfo: communityPublicInfo, feeds: hubFeeds });
 
 // What the open community knows that a founder can act on, for "Your next moves" (see lib/moves.js): upcoming events, recommended people and

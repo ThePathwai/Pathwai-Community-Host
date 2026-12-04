@@ -74,6 +74,42 @@ export const DEMO_STARTUP = cleanStartup({ name: "Bright Court", one_liner: "Boo
     traction: "14 groups, 900 players, 38% of groups rebooking weekly.", market: "Recreational leagues and club nights across Canadian cities.", ask: "A $25k grant and one mentor who has scaled a two-sided marketplace." },
   documents: [{ title: "Pitch deck · 10 slides", url: "https://example.com/bright-court-deck" }] });
 
+// Demo only: three invented founders for side-by-side testing (open /login?demo=amara|daniel|marguerite&c=demo-hub). Not listed on the demo page.
+// Each is a different stage, province, sector and kind of founder. Names and businesses are made up.
+const tf = (key, name, company, location, age, bio, startup) => [`${key}@yourcommunity.app`, { name, title: "Founder", company, location, age, bio, startup: cleanStartup(startup) }];
+export const TEST_FOUNDER_DATA = Object.fromEntries([
+  tf("amara", "Amara Okafor-Reid", "Mothercare Check-in", "Toronto, ON", 31, "Building postpartum check-ins for community health centres.", {
+    name: "Mothercare Check-in", one_liner: "Postpartum recovery check-ins for community health centres, so nurses can spot complications between visits.",
+    stage: "prototype", sectors: ["health"], gender: "female", audiences: ["women", "black"], incorporated: false, employees: 0, student: false,
+    needs: ["funding", "mentorship", "legal", "network"], province: "ON",
+    goal: "Incorporate, sign a pilot with one of the two community health centres, and secure small early funding to finish the product.",
+    pitch: { problem: "Women sent home after childbirth often aren't seen again for weeks, so infections and postpartum depression are caught late, especially in underserved neighbourhoods.",
+      solution: "A simple app and text-message check-in that flags warning signs to the clinic's nurses, with a dashboard for the care team.",
+      traction: "Clickable prototype tested with 14 new mothers. Letters of intent from 2 community health centres. $18,000 of personal savings spent. No revenue.",
+      market: "Community health centres and midwifery practices in Ontario, then other provinces.",
+      ask: "About $20,000 to cover incorporation, legal and privacy advice, and a part-time developer to finish a pilot-ready version, plus guidance on health privacy and regulation." } }),
+  tf("daniel", "Daniel Cho", "ColdCell Systems", "Waterloo, ON", 26, "International grad student building battery thermal management for electric buses.", {
+    name: "ColdCell Systems", one_liner: "Thermal-management modules that keep electric-bus batteries working longer in cold weather.",
+    stage: "prototype", sectors: ["cleantech", "hardware"], audiences: ["student", "newcomer"], incorporated: true, employees: 1, student: true,
+    needs: ["rd", "funding", "ip", "space", "visa", "legal"], province: "ON",
+    goal: "Test a full-size prototype on a transit bus this winter and secure R&D funding without losing the IP.",
+    pitch: { problem: "Electric buses lose a large share of their range in cold weather, which makes transit agencies hesitant to buy them.",
+      solution: "A thermal-management module and control software that keep the battery in its best temperature range using less energy.",
+      traction: "Bench prototype showed 20% longer cold-weather range in the founder's own unpublished lab tests. One transit agency is open to a no-cost pilot conversation. Won $40,000 at a university competition. No revenue.",
+      market: "Transit agencies and electric-bus makers in Canada, then cold-climate markets elsewhere.",
+      ask: "Roughly $100,000 in total, likely from several sources, to build and test a full-size prototype and get test-bus access, plus an IP agreement with the university and a route to stay in Canada after graduation." } }),
+  tf("marguerite", "Marguerite Leblanc-Savoie", "Fraîcheur Atlantique", "Shediac, NB", 41, "Runs a two-year-old cold-storage equipment business in New Brunswick.", {
+    name: "Fraîcheur Atlantique", one_liner: "Insulated, solar-powered cold-storage units for small farms, so growers can sell later at better prices.",
+    stage: "revenue", sectors: ["food"], gender: "female", audiences: ["women", "rural"], incorporated: true, employees: 3, student: false,
+    needs: ["export", "funding", "talent", "customers"], province: "NB",
+    goal: "Sell to farms in Maine and Quebec next year and hire a technician.",
+    pitch: { problem: "Small farms have to sell at harvest, when prices are lowest, because they can't afford cold storage.",
+      solution: "Affordable insulated storage units that run on solar power and can be moved between fields.",
+      traction: "$140,000 in sales last year from 11 farm customers, 3 of them repeat buyers. Two units sold to a Maine farm after a trade show. A $25,000 provincial grant received 18 months ago.",
+      market: "Small and mid-sized farms in Atlantic Canada, Quebec and the northeastern US.",
+      ask: "About $60,000 in financing or contributions for equipment and first export trips, plus help finding a technician." } }),
+]);
+
 // Demo only: a founder partway through the plan, with something doing, something due soon and something overdue, so the tracking shows.
 export function demoJourney(today) {
   const day = (n) => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

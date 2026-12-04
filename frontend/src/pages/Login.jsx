@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, CalendarDays, Compass, Gift, Users } from "../com
 import { api, errMsg } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import posthog, { posthogEnabled, posthogLogger } from "../lib/posthog";
-import { DEMO_COMMUNITIES, demoRole, inDemoTab, isDemo, leaveDemo, startDemo } from "../lib/demo";
+import { DEMO_COMMUNITIES, TEST_FOUNDERS, demoRole, inDemoTab, isDemo, leaveDemo, startDemo, testFounderEmail } from "../lib/demo";
 import { applyBrand } from "../lib/theme";
 import crowd from "../assets/crowd.jpg";
 import { Button, Card, Field, Input, MembershipStatusCard, PoweredBy, Wordmark, cx } from "../components/ui";
@@ -57,7 +57,7 @@ export default function Login() {
   useEffect(() => { if (demoOver) leaveDemo("/login" + window.location.search); }, [demoOver]);
   useEffect(() => {
     if (!autoDemo || autoDone.current || !demo.accounts.length) return;
-    const a = autoDemo === "founder" ? { email: "founder@yourcommunity.app" } : demo.accounts.find((x) => x.demo_role === autoDemo);
+    const a = TEST_FOUNDERS.includes(autoDemo) ? { email: testFounderEmail(autoDemo) } : autoDemo === "founder" ? { email: "founder@yourcommunity.app" } : demo.accounts.find((x) => x.demo_role === autoDemo);
     if (a) { autoDone.current = true; go(a.email, demo.password); }
   }, [autoDemo, demo]); // eslint-disable-line
 
