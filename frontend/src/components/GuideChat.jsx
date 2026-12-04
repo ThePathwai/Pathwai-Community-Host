@@ -38,6 +38,48 @@ function Communities({ list }) {
   return <ul className="mt-3 flex flex-wrap gap-2">{list.map((c) => <li key={c.slug}><Link to={`/c/${c.slug}`} className="chip !px-3 !py-1.5 !text-sm"><Users className="mr-1.5 h-3.5 w-3.5" aria-hidden />{c.name}</Link></li>)}</ul>;
 }
 
+// When what you typed states a need, a goal or a problem, the guide offers to write it into your profile, summarised. Nothing is saved until you tap
+// "Add to my profile" (POST /navigator/note/apply); the last change can be undone (POST /navigator/note/undo).
+function ProfileOffer({ offer, onAdd, onSkip, onUndo }) {
+  const p = offer.proposal;
+  if (!p) return null;
+  const state = offer.state || "idle";
+  if (state === "skipped") return null;
+  const parts = [
+    p.needs && { key: "needs", label: "Needs", body: p.needs.labels.join(", ") },
+    p.problem && { key: "problem", label: "Problem", body: p.problem.after, long: true },
+    p.goal && { key: "goal", label: "Goal", body: p.goal.after, long: true },
+  ].filter(Boolean);
+  return (
+    <div className="mt-3 rounded-xl border border-line bg-ink/5 p-3" data-testid="guide-offer" data-state={state}>
+      {state === "added" || state === "undone" ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="text-sm font-medium">{state === "added" ? "Added to your profile." : "Change undone."}</p>
+          {state === "added" && offer.canUndo && <button type="button" onClick={onUndo} className="text-sm font-medium underline" style={{ color: "var(--accent)" }} data-testid="guide-offer-undo">Undo</button>}
+          {state === "added" && <Link to="/me" className="text-sm text-muted underline">See profile</Link>}
+        </div>
+      ) : (
+        <>
+          <p className="text-sm font-semibold">Add this to your profile?</p>
+          <dl className="mt-2 space-y-2">
+            {parts.map((x) => (
+              <div key={x.key}>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{x.label}</dt>
+                <dd className={cx("mt-0.5 text-sm", x.long && "whitespace-pre-line")}>{x.body}</dd>
+              </div>
+            ))}
+          </dl>
+          {offer.error && <p className="mt-2 text-sm text-red-500" role="alert">{offer.error}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={onAdd} disabled={state === "saving"} className="rounded-full px-4 py-1.5 text-sm font-semibold disabled:opacity-50" style={{ background: "var(--accent)", color: "var(--on-accent)" }} data-testid="guide-offer-add">{state === "saving" ? "Adding…" : "Add to my profile"}</button>
+            <button type="button" onClick={onSkip} disabled={state === "saving"} className="rounded-full border border-line px-4 py-1.5 text-sm text-muted transition hover:text-ink" data-testid="guide-offer-skip">Not now</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function GuideChat({ signedIn, hasProfile, formProfile, startupName, className, initialMessage }) {
   const [msgs, setMsgs] = useState(null);
   const [text, setText] = useState("");
@@ -63,10 +105,25 @@ export default function GuideChat({ signedIn, hasProfile, formProfile, startupNa
     try {
       const r = (await api.post("/navigator/chat", { message, focus, profile: hasProfile ? undefined : formProfile })).data;
       setFocus(r.focus || null);
-      setMsgs((m) => [...m, { role: "bot", text: r.reply, cards: r.cards, communities: r.communities, suggestions: r.suggestions }]);
+      setMsgs((m) => [...m, { role: "bot", text: r.reply, cards: r.cards, communities: r.communities, suggestions: r.suggestions, offer: r.proposal ? { proposal: r.proposal, state: "idle" } : null }]);
     } catch (e) {
       setMsgs((m) => [...m, { role: "bot", text: errMsg(e, "I couldn't answer that just now. Please try again.") }]);
     } finally { setBusy(false); }
+  };
+
+  const setOffer = (i, patch) => setMsgs((m) => m.map((x, j) => (j === i && x.offer ? { ...x, offer: { ...x.offer, ...patch } } : x)));
+  const addOffer = async (i) => {
+    const p = msgs[i]?.offer?.proposal;
+    if (!p) return;
+    setOffer(i, { state: "saving", error: null });
+    try {
+      const r = (await api.post("/navigator/note/apply", { needs: p.needs?.add, problem: p.problem?.after, goal: p.goal?.after })).data;
+      setOffer(i, { state: "added", canUndo: !!r.can_undo });
+    } catch (e) { setOffer(i, { state: "idle", error: errMsg(e, "I couldn't add that just now. Please try again.") }); }
+  };
+  const undoOffer = async (i) => {
+    try { await api.post("/navigator/note/undo"); setOffer(i, { state: "undone" }); }
+    catch (e) { setOffer(i, { error: errMsg(e, "I couldn't undo that just now.") }); }
   };
 
   // Opened with a question already typed (from the Home bar, or a program's "Ask" button): ask it once, right away.
@@ -95,6 +152,7 @@ export default function GuideChat({ signedIn, hasProfile, formProfile, startupNa
             <div className="min-w-0 flex-1">
               <p className="text-[15px] leading-relaxed">{m.text}</p>
               <Cards cards={m.cards} /><Communities list={m.communities} />
+              {m.offer && <ProfileOffer offer={m.offer} onAdd={() => addOffer(i)} onSkip={() => setOffer(i, { state: "skipped" })} onUndo={() => undoOffer(i)} />}
             </div>
           </div>
         ))}
@@ -104,7 +162,7 @@ export default function GuideChat({ signedIn, hasProfile, formProfile, startupNa
         <div className="flex flex-wrap gap-2 px-4 pb-3">{last.suggestions.map((s) => <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-line px-3 py-1.5 text-sm text-muted transition hover:text-ink" data-testid="guide-suggestion">{s}</button>)}</div>
       )}
       <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 border-t border-line p-3">
-        <input className="input min-w-0 flex-1" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Ask about a program, a deadline, a community…" aria-label="Ask the guide" data-testid="guide-input" />
+        <input className="input min-w-0 flex-1" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Ask, or tell me what you need…" aria-label="Ask the guide" data-testid="guide-input" />
         <button type="submit" disabled={busy || !text.trim()} aria-label="Send" data-testid="guide-send" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full disabled:opacity-40" style={{ background: "var(--accent)", color: "var(--on-accent)" }}><ArrowUp className="h-5 w-5" /></button>
       </form>
     </section>

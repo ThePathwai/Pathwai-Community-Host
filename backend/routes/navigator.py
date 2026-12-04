@@ -24,6 +24,7 @@ import journey as jny
 import match_ai
 import navigator as nav
 import navigator_guide as guide
+import profile_notes
 from auth import client_ip, get_current_user, rate_limit, require_role
 from database import COMMUNITY_SLUGS, db, dbfor, demo_mode, hub_db
 from program_check import merge_check
@@ -415,12 +416,14 @@ async def navigator_chat(body: ChatIn, request: Request, acc: dict = Depends(req
     await rate_limit("navigator_chat_account", acc["id"], 60, 86400, "You have asked the guide a lot today. It will be ready again tomorrow.")
     st = acc.get("startup") or {}
     raw = nav.navigator_profile(acc) if st.get("stage") else body.profile.model_dump()
-    out = guide.answer(body.message, await _mine_programs(acc), await _opted_in(), raw, focus=body.focus, startup=st, account=acc)
+    read = await profile_notes.read(body.message, st) if st.get("stage") else profile_notes.rules_read(body.message)   # never raises; what this message says it needs
+    out = guide.answer(body.message, await _mine_programs(acc), await _opted_in(), profile_notes.steer(raw, read), focus=body.focus, startup=st, account=acc)   # steered for this answer only, nothing saved
     worded = await _reword(body.message, out["reply"], str(st.get("name") or ""))
     out["by"] = "model" if worded else "rules"
     out["reply"] = worded or out["reply"]
     out["signed_in"] = bool(acc)
     out["has_profile"] = bool(st.get("stage"))
+    out["proposal"] = profile_notes.proposal(st, read) if st.get("stage") else None   # what the guide offers to add to the profile; saved only if the founder approves
     return out
 
 
